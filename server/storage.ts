@@ -108,7 +108,7 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id));
   }
 
-  async getProducts(): Promise<ProductWithMerchant[]> {
+  async getProducts(): Promise<any[]> {
     return await db
       .select({
         id: products.id,
@@ -188,7 +188,7 @@ export class DatabaseStorage implements IStorage {
     return newOrderItem;
   }
 
-  async getOrderById(id: string): Promise<OrderWithDetails | undefined> {
+  async getOrderById(id: string): Promise<any | undefined> {
     const result = await db
       .select({
         id: orders.id,
@@ -239,7 +239,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getOrdersByMerchant(merchantId: string): Promise<OrderWithDetails[]> {
+  async getOrdersByMerchant(merchantId: string): Promise<any[]> {
     const merchantOrders = await db
       .select({
         id: orders.id,

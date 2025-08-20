@@ -324,8 +324,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const commissionRate = 0.035;
       const commissionAmount = amount * commissionRate;
 
+      // Generate unique order number
+      const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      
       // Create order first
       const order = await storage.createOrder({
+        orderNumber,
         customerEmail,
         customerName,
         merchantId,
