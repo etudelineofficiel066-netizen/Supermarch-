@@ -175,6 +175,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get approved merchants
+  app.get("/api/admin/merchants/approved", requireAdmin, async (req, res) => {
+    try {
+      const merchants = await storage.getApprovedMerchants();
+      res.json(merchants);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get all merchants
+  app.get("/api/admin/merchants/all", requireAdmin, async (req, res) => {
+    try {
+      const merchants = await storage.getAllMerchants();
+      res.json(merchants);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Approve/reject merchant
   app.put("/api/admin/merchants/:id/status", requireAdmin, async (req, res) => {
     try {

@@ -8,6 +8,14 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Interface Administrateur Améliorée - Gestion Complète des Marchands (2025-01-20)
+- Interface administrateur avec système d'onglets pour tous les marchands
+- Affichage détaillé des informations personnelles et de localisation
+- Données des marchands conservées après approbation pour sécurité clients
+- Onglets séparés : "En Attente", "Approuvés", "Tous"
+- Informations organisées en sections colorées : Boutique, Personnel, Localisation, Documents
+- API endpoints ajoutés : `/api/admin/merchants/approved` et `/api/admin/merchants/all`
+
 ## Compte Administrateur Par Défaut (2025-01-20)
 - Compte administrateur par défaut créé automatiquement au démarrage du serveur
 - Email: admin@supermarche.com

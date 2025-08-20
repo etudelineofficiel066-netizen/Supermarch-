@@ -35,6 +35,8 @@ export interface IStorage {
   
   // Admin methods
   getPendingMerchants(): Promise<User[]>;
+  getApprovedMerchants(): Promise<User[]>;
+  getAllMerchants(): Promise<User[]>;
   getStats(): Promise<{
     totalMerchants: number;
     totalProducts: number;
@@ -307,6 +309,22 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(users)
       .where(and(eq(users.role, "merchant"), eq(users.status, "pending")))
+      .orderBy(desc(users.createdAt));
+  }
+
+  async getApprovedMerchants(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(and(eq(users.role, "merchant"), eq(users.status, "approved")))
+      .orderBy(desc(users.createdAt));
+  }
+
+  async getAllMerchants(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(eq(users.role, "merchant"))
       .orderBy(desc(users.createdAt));
   }
 

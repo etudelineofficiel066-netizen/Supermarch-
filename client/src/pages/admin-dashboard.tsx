@@ -8,6 +8,184 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Store, Euro, ShoppingCart, AlertTriangle, LogOut, Check, X } from "lucide-react";
 import { useLocation } from "wouter";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+// Component for displaying merchant details
+function MerchantCard({ 
+  merchant, 
+  showActions = false, 
+  updateMerchantStatusMutation 
+}: { 
+  merchant: User; 
+  showActions?: boolean; 
+  updateMerchantStatusMutation?: any; 
+}) {
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "approved":
+        return <Badge className="bg-green-500">Approuvé</Badge>;
+      case "pending":
+        return <Badge variant="destructive">En attente</Badge>;
+      case "rejected":
+        return <Badge variant="secondary">Rejeté</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+      <div className="flex justify-between items-start mb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-lg font-semibold text-gray-900">
+              {merchant.storeName || merchant.username}
+            </h3>
+            {getStatusBadge(merchant.status!)}
+          </div>
+          <p className="text-sm text-gray-600">{merchant.email}</p>
+          <p className="text-xs text-gray-500">
+            Inscrit le {new Date(merchant.createdAt!).toLocaleDateString('fr-FR')}
+          </p>
+        </div>
+        {showActions && updateMerchantStatusMutation && (
+          <div className="flex items-center space-x-2">
+            <Button
+              size="sm"
+              onClick={() => 
+                updateMerchantStatusMutation.mutate({ 
+                  merchantId: merchant.id, 
+                  status: "approved" 
+                })
+              }
+              disabled={updateMerchantStatusMutation.isPending}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              <Check className="w-4 h-4 mr-1" />
+              Approuver
+            </Button>
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => 
+                updateMerchantStatusMutation.mutate({ 
+                  merchantId: merchant.id, 
+                  status: "rejected" 
+                })
+              }
+              disabled={updateMerchantStatusMutation.isPending}
+            >
+              <X className="w-4 h-4 mr-1" />
+              Rejeter
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Informations de la Boutique */}
+        <div className="bg-blue-50 rounded-lg p-4">
+          <h4 className="font-medium text-gray-900 mb-2">Boutique</h4>
+          <div className="space-y-1">
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Nom:</span> {merchant.storeName || "Non renseigné"}
+            </p>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Catégorie:</span> {merchant.storeCategory || "Non spécifiée"}
+            </p>
+            {merchant.storeDescription && (
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">Description:</span> {merchant.storeDescription}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Informations Personnelles */}
+        <div className="bg-green-50 rounded-lg p-4">
+          <h4 className="font-medium text-gray-900 mb-2">Informations Personnelles</h4>
+          <div className="space-y-1">
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Nom:</span> {merchant.firstName || "Non renseigné"} {merchant.lastName || ""}
+            </p>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Téléphone:</span> {merchant.phoneNumber || "Non renseigné"}
+            </p>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">ID:</span> {merchant.idNumber || "Non renseigné"}
+            </p>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Type ID:</span> {merchant.idType || "Non renseigné"}
+            </p>
+          </div>
+        </div>
+
+        {/* Informations de Localisation */}
+        <div className="bg-orange-50 rounded-lg p-4">
+          <h4 className="font-medium text-gray-900 mb-2">Localisation</h4>
+          <div className="space-y-1">
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Ville:</span> {merchant.city || "Non renseignée"}
+            </p>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Région:</span> {merchant.region || "Non renseignée"}
+            </p>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">Pays:</span> {merchant.country || "Senegal"}
+            </p>
+            {merchant.postalCode && (
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">Code postal:</span> {merchant.postalCode}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Adresse d'Affaires */}
+        {merchant.businessAddress && (
+          <div className="bg-purple-50 rounded-lg p-4 md:col-span-2 lg:col-span-3">
+            <h4 className="font-medium text-gray-900 mb-2">Adresse d'Affaires</h4>
+            <p className="text-sm text-gray-600">{merchant.businessAddress}</p>
+            {merchant.businessPhone && (
+              <p className="text-sm text-gray-600 mt-1">
+                <span className="font-medium">Téléphone professionnel:</span> {merchant.businessPhone}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Documents de Vérification */}
+        {(merchant.idDocumentUrl || merchant.businessLicenseUrl) && (
+          <div className="bg-gray-50 rounded-lg p-4 md:col-span-2 lg:col-span-3">
+            <h4 className="font-medium text-gray-900 mb-2">Documents de Vérification</h4>
+            <div className="flex space-x-4">
+              {merchant.idDocumentUrl && (
+                <a 
+                  href={merchant.idDocumentUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:text-blue-800 underline text-sm"
+                >
+                  Voir document d'identité
+                </a>
+              )}
+              {merchant.businessLicenseUrl && (
+                <a 
+                  href={merchant.businessLicenseUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:text-blue-800 underline text-sm"
+                >
+                  Voir licence commerciale
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const { user, logoutMutation } = useAuth();
@@ -23,6 +201,14 @@ export default function AdminDashboard() {
   // Queries
   const { data: pendingMerchants = [] } = useQuery<User[]>({
     queryKey: ["/api/admin/merchants/pending"],
+  });
+
+  const { data: approvedMerchants = [] } = useQuery<User[]>({
+    queryKey: ["/api/admin/merchants/approved"],
+  });
+
+  const { data: allMerchants = [] } = useQuery<User[]>({
+    queryKey: ["/api/admin/merchants/all"],
   });
 
   const { data: stats } = useQuery<{
@@ -41,6 +227,8 @@ export default function AdminDashboard() {
     },
     onSuccess: (_, { status }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/merchants/pending"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/merchants/approved"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/merchants/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
       toast({ 
         title: status === "approved" ? "Marchand approuvé" : "Marchand rejeté",
@@ -141,168 +329,89 @@ export default function AdminDashboard() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Gestion des Marchands</CardTitle>
-                <Badge variant={pendingMerchants.length > 0 ? "destructive" : "secondary"}>
-                  {pendingMerchants.length} en attente
-                </Badge>
+                <div className="flex items-center space-x-2">
+                  <Badge variant={pendingMerchants.length > 0 ? "destructive" : "secondary"}>
+                    {pendingMerchants.length} en attente
+                  </Badge>
+                  <Badge variant="outline">
+                    {approvedMerchants.length} approuvés
+                  </Badge>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
-              {pendingMerchants.length === 0 ? (
-                <div className="text-center py-8">
-                  <Check className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                  <p className="text-gray-500">Aucun marchand en attente de validation</p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {pendingMerchants.map((merchant) => (
-                    <div key={merchant.id} className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h3 className="text-lg font-semibold text-gray-900">
-                            {merchant.storeName || merchant.username}
-                          </h3>
-                          <p className="text-sm text-gray-600">{merchant.email}</p>
-                          <p className="text-xs text-gray-500">
-                            Inscrit le {new Date(merchant.createdAt!).toLocaleDateString('fr-FR')}
-                          </p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Button
-                            size="sm"
-                            onClick={() => 
-                              updateMerchantStatusMutation.mutate({ 
-                                merchantId: merchant.id, 
-                                status: "approved" 
-                              })
-                            }
-                            disabled={updateMerchantStatusMutation.isPending}
-                            className="bg-green-600 hover:bg-green-700"
-                          >
-                            <Check className="w-4 h-4 mr-1" />
-                            Approuver
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => 
-                              updateMerchantStatusMutation.mutate({ 
-                                merchantId: merchant.id, 
-                                status: "rejected" 
-                              })
-                            }
-                            disabled={updateMerchantStatusMutation.isPending}
-                          >
-                            <X className="w-4 h-4 mr-1" />
-                            Rejeter
-                          </Button>
-                        </div>
-                      </div>
+              <Tabs defaultValue="pending" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="pending">
+                    En Attente ({pendingMerchants.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="approved">
+                    Approuvés ({approvedMerchants.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="all">
+                    Tous ({allMerchants.length})
+                  </TabsTrigger>
+                </TabsList>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {/* Informations de la Boutique */}
-                        <div className="bg-blue-50 rounded-lg p-4">
-                          <h4 className="font-medium text-gray-900 mb-2">Boutique</h4>
-                          <div className="space-y-1">
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Nom:</span> {merchant.storeName || "Non renseigné"}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Catégorie:</span> {merchant.storeCategory || "Non spécifiée"}
-                            </p>
-                            {merchant.storeDescription && (
-                              <p className="text-sm text-gray-600">
-                                <span className="font-medium">Description:</span> {merchant.storeDescription}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Informations Personnelles */}
-                        <div className="bg-green-50 rounded-lg p-4">
-                          <h4 className="font-medium text-gray-900 mb-2">Informations Personnelles</h4>
-                          <div className="space-y-1">
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Nom:</span> {merchant.firstName || "Non renseigné"} {merchant.lastName || ""}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Téléphone:</span> {merchant.phoneNumber || "Non renseigné"}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">ID:</span> {merchant.idNumber || "Non renseigné"}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Type ID:</span> {merchant.idType || "Non renseigné"}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Informations de Localisation */}
-                        <div className="bg-orange-50 rounded-lg p-4">
-                          <h4 className="font-medium text-gray-900 mb-2">Localisation</h4>
-                          <div className="space-y-1">
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Ville:</span> {merchant.city || "Non renseignée"}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Région:</span> {merchant.region || "Non renseignée"}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              <span className="font-medium">Pays:</span> {merchant.country || "Senegal"}
-                            </p>
-                            {merchant.postalCode && (
-                              <p className="text-sm text-gray-600">
-                                <span className="font-medium">Code postal:</span> {merchant.postalCode}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Adresse d'Affaires */}
-                        {merchant.businessAddress && (
-                          <div className="bg-purple-50 rounded-lg p-4 md:col-span-2 lg:col-span-3">
-                            <h4 className="font-medium text-gray-900 mb-2">Adresse d'Affaires</h4>
-                            <p className="text-sm text-gray-600">{merchant.businessAddress}</p>
-                            {merchant.businessPhone && (
-                              <p className="text-sm text-gray-600 mt-1">
-                                <span className="font-medium">Téléphone professionnel:</span> {merchant.businessPhone}
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Documents de Vérification */}
-                        {(merchant.idDocumentUrl || merchant.businessLicenseUrl) && (
-                          <div className="bg-gray-50 rounded-lg p-4 md:col-span-2 lg:col-span-3">
-                            <h4 className="font-medium text-gray-900 mb-2">Documents de Vérification</h4>
-                            <div className="flex space-x-4">
-                              {merchant.idDocumentUrl && (
-                                <a 
-                                  href={merchant.idDocumentUrl} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="text-blue-600 hover:text-blue-800 underline text-sm"
-                                >
-                                  Voir document d'identité
-                                </a>
-                              )}
-                              {merchant.businessLicenseUrl && (
-                                <a 
-                                  href={merchant.businessLicenseUrl} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="text-blue-600 hover:text-blue-800 underline text-sm"
-                                >
-                                  Voir licence commerciale
-                                </a>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                <TabsContent value="pending">
+                  {pendingMerchants.length === 0 ? (
+                    <div className="text-center py-8">
+                      <Check className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                      <p className="text-gray-500">Aucun marchand en attente de validation</p>
                     </div>
-                  ))}
-                </div>
-              )}
+                  ) : (
+                    <div className="space-y-6 mt-4">
+                      {pendingMerchants.map((merchant) => (
+                        <MerchantCard 
+                          key={merchant.id} 
+                          merchant={merchant} 
+                          showActions={true}
+                          updateMerchantStatusMutation={updateMerchantStatusMutation}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="approved">
+                  {approvedMerchants.length === 0 ? (
+                    <div className="text-center py-8">
+                      <Store className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-500">Aucun marchand approuvé</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-6 mt-4">
+                      {approvedMerchants.map((merchant) => (
+                        <MerchantCard 
+                          key={merchant.id} 
+                          merchant={merchant} 
+                          showActions={false}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="all">
+                  {allMerchants.length === 0 ? (
+                    <div className="text-center py-8">
+                      <Store className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-500">Aucun marchand enregistré</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-6 mt-4">
+                      {allMerchants.map((merchant) => (
+                        <MerchantCard 
+                          key={merchant.id} 
+                          merchant={merchant} 
+                          showActions={merchant.status === "pending"}
+                          updateMerchantStatusMutation={updateMerchantStatusMutation}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
 
