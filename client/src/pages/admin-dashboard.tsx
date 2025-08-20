@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Store, Euro, ShoppingCart, AlertTriangle, LogOut, Check, X } from "lucide-react";
+import { Store, Euro, ShoppingCart, AlertTriangle, LogOut, Check, X, Trash2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -14,11 +14,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 function MerchantCard({ 
   merchant, 
   showActions = false, 
-  updateMerchantStatusMutation 
+  showDeleteButton = false,
+  updateMerchantStatusMutation,
+  deleteMerchantMutation 
 }: { 
   merchant: User; 
   showActions?: boolean; 
+  showDeleteButton?: boolean;
   updateMerchantStatusMutation?: any; 
+  deleteMerchantMutation?: any;
 }) {
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -48,38 +52,55 @@ function MerchantCard({
             Inscrit le {new Date(merchant.createdAt!).toLocaleDateString('fr-FR')}
           </p>
         </div>
-        {showActions && updateMerchantStatusMutation && (
-          <div className="flex items-center space-x-2">
-            <Button
-              size="sm"
-              onClick={() => 
-                updateMerchantStatusMutation.mutate({ 
-                  merchantId: merchant.id, 
-                  status: "approved" 
-                })
-              }
-              disabled={updateMerchantStatusMutation.isPending}
-              className="bg-green-600 hover:bg-green-700"
-            >
-              <Check className="w-4 h-4 mr-1" />
-              Approuver
-            </Button>
+        <div className="flex items-center space-x-2">
+          {showActions && updateMerchantStatusMutation && (
+            <>
+              <Button
+                size="sm"
+                onClick={() => 
+                  updateMerchantStatusMutation.mutate({ 
+                    merchantId: merchant.id, 
+                    status: "approved" 
+                  })
+                }
+                disabled={updateMerchantStatusMutation.isPending}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <Check className="w-4 h-4 mr-1" />
+                Approuver
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => 
+                  updateMerchantStatusMutation.mutate({ 
+                    merchantId: merchant.id, 
+                    status: "rejected" 
+                  })
+                }
+                disabled={updateMerchantStatusMutation.isPending}
+              >
+                <X className="w-4 h-4 mr-1" />
+                Rejeter
+              </Button>
+            </>
+          )}
+          {showDeleteButton && deleteMerchantMutation && (
             <Button
               size="sm"
               variant="destructive"
-              onClick={() => 
-                updateMerchantStatusMutation.mutate({ 
-                  merchantId: merchant.id, 
-                  status: "rejected" 
-                })
-              }
-              disabled={updateMerchantStatusMutation.isPending}
+              onClick={() => {
+                if (confirm(`Êtes-vous sûr de vouloir supprimer le marchand "${merchant.storeName || merchant.username}" ?`)) {
+                  deleteMerchantMutation.mutate(merchant.id);
+                }
+              }}
+              disabled={deleteMerchantMutation.isPending}
             >
-              <X className="w-4 h-4 mr-1" />
-              Rejeter
+              <Trash2 className="w-4 h-4 mr-1" />
+              Supprimer
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -237,6 +258,22 @@ export default function AdminDashboard() {
     },
   });
 
+  const deleteMerchantMutation = useMutation({
+    mutationFn: async (merchantId: string) => {
+      await apiRequest("DELETE", `/api/admin/merchants/${merchantId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/merchants/pending"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/merchants/approved"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/merchants/all"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      toast({ 
+        title: "Marchand supprimé",
+        description: "Le marchand a été supprimé avec succès."
+      });
+    },
+  });
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -386,6 +423,8 @@ export default function AdminDashboard() {
                           key={merchant.id} 
                           merchant={merchant} 
                           showActions={false}
+                          showDeleteButton={true}
+                          deleteMerchantMutation={deleteMerchantMutation}
                         />
                       ))}
                     </div>
@@ -405,7 +444,9 @@ export default function AdminDashboard() {
                           key={merchant.id} 
                           merchant={merchant} 
                           showActions={merchant.status === "pending"}
+                          showDeleteButton={merchant.status === "approved"}
                           updateMerchantStatusMutation={updateMerchantStatusMutation}
+                          deleteMerchantMutation={deleteMerchantMutation}
                         />
                       ))}
                     </div>

@@ -37,6 +37,7 @@ export interface IStorage {
   getPendingMerchants(): Promise<User[]>;
   getApprovedMerchants(): Promise<User[]>;
   getAllMerchants(): Promise<User[]>;
+  deleteMerchant(id: string): Promise<void>;
   getStats(): Promise<{
     totalMerchants: number;
     totalProducts: number;
@@ -326,6 +327,18 @@ export class DatabaseStorage implements IStorage {
       .from(users)
       .where(eq(users.role, "merchant"))
       .orderBy(desc(users.createdAt));
+  }
+
+  async deleteMerchant(id: string): Promise<void> {
+    // Supprimer d'abord les produits du marchand (cascade)
+    await db
+      .delete(products)
+      .where(eq(products.merchantId, id));
+    
+    // Supprimer le marchand
+    await db
+      .delete(users)
+      .where(eq(users.id, id));
   }
 
   async getStats(): Promise<{

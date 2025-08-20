@@ -206,6 +206,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete merchant
+  app.delete("/api/admin/merchants/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteMerchant(req.params.id);
+      res.json({ message: "Merchant deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Get admin stats
   app.get("/api/admin/stats", requireAdmin, async (req, res) => {
     try {
