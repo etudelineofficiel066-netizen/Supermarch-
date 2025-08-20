@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { setupAuth } from "./auth";
 import { insertProductSchema, insertOrderSchema } from "@shared/schema";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { createNotificationForMerchantDeliverers } from "./notification-system";
 // Stripe will be configured when keys are provided
 let stripe: any = null;
 
@@ -362,6 +363,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update order with payment intent ID
       await storage.updateOrderPaymentIntent(order.id, paymentIntent.id);
 
+      // Créer des notifications pour tous les livreurs du marchand
+      const customerData = {
+        name: customerName,
+        email: customerEmail,
+        phone: req.body.customerPhone || "",
+        address: deliveryAddress
+      };
+      
+      await createNotificationForMerchantDeliverers(
+        order.id,
+        merchantId,
+        customerData,
+        orderNumber,
+        amount.toString()
+      );
+
       res.json({ 
         clientSecret: paymentIntent.client_secret,
         orderId: order.id 
@@ -398,6 +415,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     res.json({ received: true });
   });
+
+  // Register notification routes
+  const { registerNotificationRoutes } = await import("./notification-system");
+  registerNotificationRoutes(app);
 
   // Register delivery routes
   const { registerDeliveryRoutes } = await import("./delivery-routes");

@@ -12,6 +12,7 @@ import AuthPage from "@/pages/auth-page";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import AdminDashboard from "@/pages/admin-dashboard";
 import DeliveryDashboard from "@/pages/delivery-dashboard";
+import DeliveryNotifications from "@/pages/delivery-notifications";
 import CheckoutPage from "@/pages/checkout";
 import { TrackingPage } from "@/pages/tracking-page";
 import NotFound from "@/pages/not-found";
@@ -26,6 +27,7 @@ function Router() {
       <ProtectedRoute path="/merchant" component={MerchantDashboard} />
       <ProtectedRoute path="/admin" component={AdminDashboard} />
       <ProtectedRoute path="/delivery" component={DeliveryDashboard} />
+      <Route path="/delivery-notifications" component={DeliveryNotifications} />
       <Route component={NotFound} />
     </Switch>
   );

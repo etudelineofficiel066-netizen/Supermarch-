@@ -75,7 +75,7 @@ export default function DeliveryDashboard() {
                   <CheckCircle className="text-green-600 w-6 h-6" />
                 </div>
                 <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Livrées aujourd'hui</p>
+                  <p className="text-sm font-medium text-gray-600">Livraisons complétées</p>
                   <p className="text-2xl font-bold text-gray-900">0</p>
                 </div>
               </div>

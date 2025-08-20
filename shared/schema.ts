@@ -95,6 +95,19 @@ export const merchantDeliverers = pgTable("merchant_deliverers", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Table des notifications pour les livreurs
+export const delivererNotifications = pgTable("deliverer_notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  delivererId: varchar("deliverer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  orderId: varchar("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  type: text("type").notNull().default("new_order"), // "new_order", "order_update", etc.
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  customerData: text("customer_data").notNull(), // JSON string: {name, email, phone, address}
+  isRead: boolean("is_read").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   orderNumber: text("order_number").notNull().unique(),
@@ -205,6 +218,17 @@ export const deliveryTrackingRelations = relations(deliveryTracking, ({ one }) =
   }),
 }));
 
+export const delivererNotificationsRelations = relations(delivererNotifications, ({ one }) => ({
+  deliverer: one(users, {
+    fields: [delivererNotifications.delivererId],
+    references: [users.id],
+  }),
+  order: one(orders, {
+    fields: [delivererNotifications.orderId],
+    references: [orders.id],
+  }),
+}));
+
 // Schemas for validation
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -230,6 +254,8 @@ export const insertOrderItemSchema = createInsertSchema(orderItems).omit({
   id: true,
 });
 
+export const insertDelivererNotificationSchema = createInsertSchema(delivererNotifications);
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -239,6 +265,8 @@ export type Order = typeof orders.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type InsertOrderItem = z.infer<typeof insertOrderItemSchema>;
+export type DelivererNotification = typeof delivererNotifications.$inferSelect;
+export type InsertDelivererNotification = z.infer<typeof insertDelivererNotificationSchema>;
 
 // Extended types with relations
 export type ProductWithMerchant = Product & {
