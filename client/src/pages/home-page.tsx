@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ProductWithMerchant } from "@shared/schema";
+import { useCart } from "@/hooks/use-cart";
 import Navbar from "@/components/navbar";
 import ProductCard from "@/components/product-card";
 import MerchantCard from "@/components/merchant-card";
@@ -11,23 +12,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Leaf, Laptop, Shirt, Home, Gamepad2, Book, MapPin, Shield, CheckCircle, UtensilsCrossed, Sparkles, Car, Heart, Palette, Gem } from "lucide-react";
 
-interface CartItem {
-  productId: string;
-  name: string;
-  price: number;
-  quantity: number;
-  merchantId: string;
-  merchantName: string;
-  imageUrl?: string;
-}
-
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(null);
   const [sortBy, setSortBy] = useState("newest");
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  
+  const { 
+    items: cartItems, 
+    addItem: addToCart, 
+    getTotalItems, 
+    removeItem, 
+    updateQuantity, 
+    clearCart 
+  } = useCart();
 
   const { data: products = [], isLoading } = useQuery<ProductWithMerchant[]>({
     queryKey: ["/api/products"],
@@ -90,40 +89,12 @@ export default function HomePage() {
     return acc;
   }, [] as any[]);
 
-  const addToCart = (product: ProductWithMerchant) => {
-    // Check if cart has items from different merchant
-    if (cartItems.length > 0 && cartItems[0].merchantId !== product.merchantId) {
-      alert("Vous ne pouvez commander que des produits d'un seul marchand à la fois.");
-      return;
-    }
+  const cartCount = getTotalItems();
 
-    const existingItem = cartItems.find(item => item.productId === product.id);
-    
-    if (existingItem) {
-      setCartItems(items => 
-        items.map(item => 
-          item.productId === product.id 
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
-      );
-    } else {
-      setCartItems(items => [...items, {
-        productId: product.id,
-        name: product.name,
-        price: Number(product.price),
-        quantity: 1,
-        merchantId: product.merchantId,
-        merchantName: product.merchant.storeName || product.merchant.username,
-        image: product.imageUrl || undefined,
-      }]);
-    }
-
+  const handleAddToCart = (product: ProductWithMerchant) => {
+    addToCart(product);
     setCartOpen(true);
   };
-
-  const cartTotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const categories = [
     { name: "Bio", icon: Leaf, bgColor: "bg-green-100", textColor: "text-green-600" },
@@ -251,7 +222,7 @@ export default function HomePage() {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  onAddToCart={() => addToCart(product)}
+                  onAddToCart={() => handleAddToCart(product)}
                 />
               ))}
             </div>
@@ -263,23 +234,9 @@ export default function HomePage() {
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         cartItems={cartItems}
-        onUpdateQuantity={(productId, quantity) => {
-          if (quantity <= 0) {
-            setCartItems(items => items.filter(item => item.productId !== productId));
-          } else {
-            setCartItems(items => 
-              items.map(item => 
-                item.productId === productId ? { ...item, quantity } : item
-              )
-            );
-          }
-        }}
-        onRemoveItem={(productId) => {
-          setCartItems(items => items.filter(item => item.productId !== productId));
-        }}
-        onClearCart={() => {
-          setCartItems([]);
-        }}
+        onUpdateQuantity={updateQuantity}
+        onRemoveItem={removeItem}
+        onClearCart={clearCart}
       />
 
       {/* Footer */}
