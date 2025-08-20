@@ -61,9 +61,11 @@ export default function MerchantDashboard() {
   }
 
   // Queries
-  const { data: products = [] } = useQuery<Product[]>({
+  const { data: products = [], error: productsError, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/merchant/products"],
   });
+
+  console.log("Products query result:", { products, productsError, productsLoading });
 
   const { data: orders = [] } = useQuery<OrderWithDetails[]>({
     queryKey: ["/api/merchant/orders"],
@@ -148,6 +150,8 @@ export default function MerchantDashboard() {
       .reduce((sum, order) => sum + Number(order.totalAmount), 0),
     pendingOrders: orders.filter(order => order.status === "pending" || order.status === "confirmed").length,
   };
+
+  console.log("Stats calculation:", stats);
 
   const resetForm = () => {
     setProductForm({
