@@ -8,6 +8,13 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Migration Monétaire vers F CFA (2025-01-20)
+- Mise à jour de toutes les références monétaires d'euros vers Franc CFA (F CFA)
+- Changement de la devise Stripe de "eur" vers "xof" (code ISO pour F CFA)
+- Mise à jour des affichages dans l'interface d'administration
+- Remplacement de l'icône Euro par DollarSign dans l'interface
+- Formatage monétaire déjà configuré pour F CFA dans la bibliothèque currency.ts
+
 ## Fonctionnalité de Création d'Administrateurs (2025-01-20)
 - Nouveau système pour créer des administrateurs depuis l'interface d'administration
 - API endpoints ajoutés : `POST /api/admin/create-admin` et `GET /api/admin/admins`

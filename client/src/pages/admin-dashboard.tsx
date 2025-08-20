@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Store, Euro, ShoppingCart, AlertTriangle, LogOut, Check, X, Trash2, UserPlus, Settings } from "lucide-react";
+import { Store, DollarSign, ShoppingCart, AlertTriangle, LogOut, Check, X, Trash2, UserPlus, Settings } from "lucide-react";
 import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -489,11 +489,11 @@ export default function AdminDashboard() {
               <CardContent className="p-6">
                 <div className="flex items-center">
                   <div className="bg-green-100 rounded-lg p-3">
-                    <Euro className="text-green-600 w-6 h-6" />
+                    <DollarSign className="text-green-600 w-6 h-6" />
                   </div>
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600">Commissions ce Mois</p>
-                    <p className="text-2xl font-bold text-gray-900">€{(stats.monthlyCommissions || 0).toFixed(2)}</p>
+                    <p className="text-2xl font-bold text-gray-900">{(stats.monthlyCommissions || 0).toFixed(0)} F CFA</p>
                   </div>
                 </div>
               </CardContent>
@@ -705,7 +705,7 @@ export default function AdminDashboard() {
                         <p className="font-medium text-gray-900">Commissions Collectées</p>
                         <p className="text-sm text-gray-600">Taux moyen: 3.5%</p>
                       </div>
-                      <p className="text-2xl font-bold text-blue-600">€{(stats.monthlyCommissions || 0).toFixed(2)}</p>
+                      <p className="text-2xl font-bold text-blue-600">{(stats.monthlyCommissions || 0).toFixed(0)} F CFA</p>
                     </div>
                   </div>
                   

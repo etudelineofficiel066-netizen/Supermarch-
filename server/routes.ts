@@ -347,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create payment intent
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(amount * 100), // Convert to cents
-        currency: "eur",
+        currency: "xof",
         metadata: {
           orderId: order.id,
           merchantId,
