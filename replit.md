@@ -8,6 +8,17 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Améliorations Avancées du Système de Panier (2025-01-20)
+- **Fonctionnalités intelligentes** : Auto-sauvegarde, historique et restauration de panier
+- **Gestion des favoris** : Système de wishlist intégré avec boutons cœur
+- **Interface utilisateur moderne** : Onglets panier/résumé, badges de valeur (Basique/Standard/Premium)
+- **Calculs financiers avancés** : TVA automatique (18%), frais de livraison intelligents, livraison gratuite
+- **Actions rapides** : Duplication d'articles, modifications en bloc, boutons d'action compacts
+- **Indicateurs visuels** : Barre de progression pour livraison gratuite, estimations de délai
+- **Optimisations techniques** : useCallback pour performances, détection d'inactivité, sauvegarde périodique
+- **Expérience enrichie** : Statistiques d'usage, catégories favorites, paniers abandonnés
+- **Interface responsive** : Sidebar élargie, fonctions avancées dépliables, design moderne
+
 ## Enrichissement des Catégories de Produits (2025-01-20)
 - Ajout de 9 nouvelles catégories : Alimentation, Beauté, Auto, Santé, Art, Bijoux, Agriculture, Textile traditionnel, Artisanat local
 - Catégories adaptées au marché ouest-africain avec secteurs locaux spécialisés
