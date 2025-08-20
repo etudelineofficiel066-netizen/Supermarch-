@@ -19,11 +19,7 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
             alt={product.name}
             className="w-full h-full object-cover"
             onError={(e) => {
-              console.error("Image load error for:", product.imageUrl);
               e.currentTarget.style.display = 'none';
-            }}
-            onLoad={() => {
-              console.log("Image loaded successfully:", product.imageUrl);
             }}
           />
         ) : (

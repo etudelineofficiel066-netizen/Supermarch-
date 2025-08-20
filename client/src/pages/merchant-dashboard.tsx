@@ -65,7 +65,7 @@ export default function MerchantDashboard() {
     queryKey: ["/api/merchant/products"],
   });
 
-  console.log("Products query result:", { products, productsError, productsLoading });
+
 
   const { data: orders = [] } = useQuery<OrderWithDetails[]>({
     queryKey: ["/api/merchant/orders"],
@@ -151,7 +151,7 @@ export default function MerchantDashboard() {
     pendingOrders: orders.filter(order => order.status === "pending" || order.status === "confirmed").length,
   };
 
-  console.log("Stats calculation:", stats);
+
 
   const resetForm = () => {
     setProductForm({

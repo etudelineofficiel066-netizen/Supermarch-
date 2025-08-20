@@ -28,8 +28,6 @@ export default function HomePage() {
     queryKey: ["/api/products"],
   });
 
-  console.log("Products data:", products);
-
   const filteredProducts = products.filter(product =>
     product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     product.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -41,7 +39,6 @@ export default function HomePage() {
     const existingMerchant = acc.find(m => m.id === merchant.id);
     if (!existingMerchant) {
       const productCount = products.filter(p => p.merchantId === merchant.id).length;
-      console.log(`Merchant ${merchant.storeName || merchant.username} has ${productCount} products`);
       acc.push({
         ...merchant,
         productCount,
@@ -50,8 +47,6 @@ export default function HomePage() {
     }
     return acc;
   }, [] as any[]);
-
-  console.log("Featured merchants:", featuredMerchants);
 
   const addToCart = (product: ProductWithMerchant) => {
     // Check if cart has items from different merchant
