@@ -145,7 +145,11 @@ export default function HomePage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {featuredMerchants.slice(0, 4).map((merchant) => (
-                <MerchantCard key={merchant.id} merchant={merchant} />
+                <MerchantCard 
+                  key={merchant.id} 
+                  merchant={merchant} 
+                  productCount={merchant.productCount}
+                />
               ))}
             </div>
           </section>
