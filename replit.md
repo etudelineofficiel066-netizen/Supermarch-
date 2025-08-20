@@ -8,6 +8,22 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Fonctionnalité de Création d'Administrateurs (2025-01-20)
+- Nouveau système pour créer des administrateurs depuis l'interface d'administration
+- API endpoints ajoutés : `POST /api/admin/create-admin` et `GET /api/admin/admins`
+- Interface dédiée avec formulaire de création dans l'admin dashboard
+- Validation des champs : nom d'utilisateur, email, prénom, nom, mot de passe
+- Vérification des doublons pour email et nom d'utilisateur
+- Section "Gestion des Administrateurs" avec liste de tous les administrateurs existants
+- Indication de l'administrateur actuel dans la liste
+
+## Suppression des Marchands Approuvés (2025-01-20)
+- Boutons de suppression ajoutés pour les marchands approuvés
+- Confirmation avant suppression avec nom du marchand
+- API endpoint : `DELETE /api/admin/merchants/:id`
+- Suppression en cascade des produits associés au marchand
+- Boutons visibles uniquement dans les onglets "Approuvés" et "Tous"
+
 ## Optimisation Base de Données pour Gros Volumes (2025-01-20)
 - PostgreSQL configuré avec des index optimisés pour performance sur gros volumes
 - 18 index stratégiques créés sur les colonnes critiques (email, merchant_id, status, etc.)

@@ -38,6 +38,8 @@ export interface IStorage {
   getApprovedMerchants(): Promise<User[]>;
   getAllMerchants(): Promise<User[]>;
   deleteMerchant(id: string): Promise<void>;
+  createAdmin(admin: InsertUser): Promise<User>;
+  getAllAdmins(): Promise<User[]>;
   getStats(): Promise<{
     totalMerchants: number;
     totalProducts: number;
@@ -339,6 +341,22 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(users)
       .where(eq(users.id, id));
+  }
+
+  async createAdmin(insertAdmin: InsertUser): Promise<User> {
+    const [admin] = await db
+      .insert(users)
+      .values({ ...insertAdmin, role: "admin", status: "approved" })
+      .returning();
+    return admin;
+  }
+
+  async getAllAdmins(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(eq(users.role, "admin"))
+      .orderBy(desc(users.createdAt));
   }
 
   async getStats(): Promise<{

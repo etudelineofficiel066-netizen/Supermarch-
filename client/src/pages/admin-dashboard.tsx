@@ -6,9 +6,28 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Store, Euro, ShoppingCart, AlertTriangle, LogOut, Check, X, Trash2 } from "lucide-react";
+import { Store, Euro, ShoppingCart, AlertTriangle, LogOut, Check, X, Trash2, UserPlus, Settings } from "lucide-react";
 import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useState } from "react";
+import type { InsertUser } from "@shared/schema";
+
+// Schema pour la création d'administrateur
+const createAdminSchema = z.object({
+  username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères"),
+  email: z.string().email("Email invalide"),
+  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  firstName: z.string().min(1, "Le prénom est requis"),
+  lastName: z.string().min(1, "Le nom est requis"),
+});
+
+type CreateAdminForm = z.infer<typeof createAdminSchema>;
 
 // Component for displaying merchant details
 function MerchantCard({ 
@@ -232,6 +251,10 @@ export default function AdminDashboard() {
     queryKey: ["/api/admin/merchants/all"],
   });
 
+  const { data: admins = [] } = useQuery<User[]>({
+    queryKey: ["/api/admin/admins"],
+  });
+
   const { data: stats } = useQuery<{
     totalMerchants: number;
     totalProducts: number;
@@ -273,6 +296,153 @@ export default function AdminDashboard() {
       });
     },
   });
+
+  const createAdminMutation = useMutation({
+    mutationFn: async (adminData: CreateAdminForm) => {
+      await apiRequest("POST", "/api/admin/create-admin", adminData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/admins"] });
+      toast({ 
+        title: "Administrateur créé",
+        description: "Le nouvel administrateur a été créé avec succès."
+      });
+    },
+  });
+
+  // Component pour créer un administrateur
+  function CreateAdminDialog() {
+    const [isOpen, setIsOpen] = useState(false);
+    
+    const form = useForm<CreateAdminForm>({
+      resolver: zodResolver(createAdminSchema),
+      defaultValues: {
+        username: "",
+        email: "",
+        password: "",
+        firstName: "",
+        lastName: "",
+      },
+    });
+
+    const onSubmit = async (data: CreateAdminForm) => {
+      try {
+        await createAdminMutation.mutateAsync(data);
+        form.reset();
+        setIsOpen(false);
+      } catch (error: any) {
+        toast({
+          title: "Erreur",
+          description: error.message || "Une erreur est survenue lors de la création de l'administrateur.",
+          variant: "destructive"
+        });
+      }
+    };
+
+    return (
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>
+          <Button className="bg-blue-600 hover:bg-blue-700">
+            <UserPlus className="w-4 h-4 mr-2" />
+            Créer un Administrateur
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Créer un Nouvel Administrateur</DialogTitle>
+            <DialogDescription>
+              Ajoutez un nouvel administrateur à la plateforme.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nom d'utilisateur</FormLabel>
+                    <FormControl>
+                      <Input placeholder="nom_utilisateur" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="admin@example.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Prénom</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Prénom" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nom</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nom" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mot de passe</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="Mot de passe" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Annuler
+                </Button>
+                <Button 
+                  type="submit"
+                  disabled={createAdminMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {createAdminMutation.isPending ? "Création..." : "Créer"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -453,6 +623,61 @@ export default function AdminDashboard() {
                   )}
                 </TabsContent>
               </Tabs>
+            </CardContent>
+          </Card>
+
+          {/* Admin Management */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="w-5 h-5" />
+                  Gestion des Administrateurs
+                </CardTitle>
+                <div className="flex items-center space-x-4">
+                  <Badge variant="outline">
+                    {admins.length} administrateur{admins.length > 1 ? 's' : ''}
+                  </Badge>
+                  <CreateAdminDialog />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {admins.length === 0 ? (
+                <div className="text-center py-8">
+                  <Settings className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-500">Aucun administrateur trouvé</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {admins.map((admin) => (
+                    <div key={admin.id} className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-lg font-semibold text-gray-900">
+                              {admin.firstName && admin.lastName 
+                                ? `${admin.firstName} ${admin.lastName}` 
+                                : admin.username}
+                            </h3>
+                            <Badge className="bg-purple-500">Administrateur</Badge>
+                          </div>
+                          <p className="text-sm text-gray-600">{admin.email}</p>
+                          <p className="text-xs text-gray-500">
+                            Créé le {new Date(admin.createdAt!).toLocaleDateString('fr-FR')}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-medium text-gray-900">@{admin.username}</p>
+                          {admin.id === user.id && (
+                            <p className="text-xs text-blue-600 font-medium">Vous</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 

@@ -216,6 +216,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new admin
+  app.post("/api/admin/create-admin", requireAdmin, async (req, res) => {
+    try {
+      const adminData = req.body;
+      
+      // Check if email already exists
+      const existingUser = await storage.getUserByEmail(adminData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "Un utilisateur avec cet email existe déjà" });
+      }
+
+      // Check if username already exists
+      const existingUsername = await storage.getUserByUsername(adminData.username);
+      if (existingUsername) {
+        return res.status(400).json({ message: "Ce nom d'utilisateur est déjà pris" });
+      }
+
+      const newAdmin = await storage.createAdmin(adminData);
+      res.json({ message: "Administrateur créé avec succès", admin: newAdmin });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get all admins
+  app.get("/api/admin/admins", requireAdmin, async (req, res) => {
+    try {
+      const admins = await storage.getAllAdmins();
+      res.json(admins);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Get admin stats
   app.get("/api/admin/stats", requireAdmin, async (req, res) => {
     try {
