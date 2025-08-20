@@ -329,6 +329,44 @@ export class DatabaseStorage implements IStorage {
       monthlyCommissions: Number(commissionSum.total) || 0,
     };
   }
+
+  // Initialize default admin account
+  async initializeDefaultAdmin(): Promise<void> {
+    try {
+      // Check if admin already exists
+      const existingAdmin = await db
+        .select()
+        .from(users)
+        .where(eq(users.role, 'admin'))
+        .limit(1);
+
+      if (existingAdmin.length === 0) {
+        // Create default admin account
+        const { scrypt, randomBytes } = await import('crypto');
+        const { promisify } = await import('util');
+        const scryptAsync = promisify(scrypt);
+        
+        const salt = randomBytes(16).toString("hex");
+        const buf = (await scryptAsync('admin123', salt, 64)) as Buffer;
+        const hashedPassword = `${buf.toString("hex")}.${salt}`;
+        
+        await db.insert(users).values({
+          username: 'admin',
+          email: 'admin@supermarche.com',
+          password: hashedPassword,
+          role: 'admin',
+          status: 'approved',
+          storeName: null,
+          storeDescription: null,
+          storeCategory: null,
+        });
+        
+        console.log('✓ Compte administrateur par défaut créé - Email: admin@supermarche.com, Mot de passe: admin123');
+      }
+    } catch (error) {
+      console.error('Erreur lors de la création du compte admin par défaut:', error);
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();

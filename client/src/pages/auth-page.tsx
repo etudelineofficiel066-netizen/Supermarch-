@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -26,23 +26,24 @@ export default function AuthPage() {
     email: "",
     username: "",
     password: "",
-    role: "merchant" as "merchant" | "admin",
+    role: "merchant" as const,
     storeName: "",
     storeDescription: "",
     storeCategory: "",
   });
 
   // Redirect if already logged in
-  if (user) {
-    if (user.role === "merchant") {
-      navigate("/merchant");
-    } else if (user.role === "admin") {
-      navigate("/admin");
-    } else {
-      navigate("/");
+  useEffect(() => {
+    if (user) {
+      if (user.role === "merchant") {
+        navigate("/merchant");
+      } else if (user.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
     }
-    return null;
-  }
+  }, [user, navigate]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,18 +52,7 @@ export default function AuthPage() {
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
-    const payload = registerData.role === "merchant" 
-      ? registerData 
-      : {
-          email: registerData.email,
-          username: registerData.username,
-          password: registerData.password,
-          role: registerData.role,
-          storeName: null,
-          storeDescription: null,
-          storeCategory: null,
-        };
-    registerMutation.mutate(payload);
+    registerMutation.mutate(registerData);
   };
 
   return (
@@ -131,23 +121,6 @@ export default function AuthPage() {
 
                   <TabsContent value="register">
                     <form onSubmit={handleRegister} className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="register-role">Type de compte</Label>
-                        <Select
-                          value={registerData.role}
-                          onValueChange={(value: "merchant" | "admin") => 
-                            setRegisterData(prev => ({ ...prev, role: value }))
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="merchant">Marchand</SelectItem>
-                            <SelectItem value="admin">Administrateur</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
 
                       <div className="space-y-2">
                         <Label htmlFor="register-email">Email</Label>
@@ -182,8 +155,6 @@ export default function AuthPage() {
                         />
                       </div>
 
-                      {registerData.role === "merchant" && (
-                        <>
                           <div className="space-y-2">
                             <Label htmlFor="store-name">Nom de la boutique</Label>
                             <Input
@@ -226,8 +197,6 @@ export default function AuthPage() {
                               onChange={(e) => setRegisterData(prev => ({ ...prev, storeDescription: e.target.value }))}
                             />
                           </div>
-                        </>
-                      )}
 
                       <Button 
                         type="submit" 

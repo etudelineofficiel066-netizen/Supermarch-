@@ -6,6 +6,15 @@ This is a full-stack e-commerce marketplace application built with React, Expres
 
 Preferred communication style: Simple, everyday language.
 
+# Recent Changes
+
+## Compte Administrateur Par Défaut (2025-01-20)
+- Compte administrateur par défaut créé automatiquement au démarrage du serveur
+- Email: admin@supermarche.com
+- Mot de passe: admin123
+- Suppression de l'option d'inscription administrateur dans le formulaire d'inscription
+- Seuls les marchands peuvent s'inscrire via l'interface utilisateur
+
 # System Architecture
 
 ## Frontend Architecture
