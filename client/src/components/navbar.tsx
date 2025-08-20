@@ -30,7 +30,7 @@ export default function Navbar({ cartItemCount = 0, onCartClick }: NavbarProps) 
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2">
             <Store className="h-8 w-8 text-primary" />
-            <span className="text-xl font-bold text-gray-900">SUPERMARCHE</span>
+            <span className="text-xl font-bold text-gray-900">SUPERMARCHÉ MONDIAL</span>
           </Link>
 
           {/* Right side */}

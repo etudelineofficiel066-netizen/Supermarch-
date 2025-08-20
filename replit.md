@@ -1,6 +1,6 @@
 # Overview
 
-This is a full-stack e-commerce marketplace application built with React, Express.js, and PostgreSQL. The platform connects merchants with customers, allowing merchants to sell products through their own stores while administrators manage the marketplace. The application features user authentication, product management, order processing, payment integration with Stripe, and comprehensive dashboards for different user roles.
+This is a full-stack e-commerce marketplace application built with React, Express.js, and PostgreSQL. The global platform connects international merchants with customers worldwide, allowing merchants to sell products through their own stores while administrators manage the marketplace. The application features user authentication, product management, order processing, payment integration with Stripe, and comprehensive dashboards for different user roles.
 
 # User Preferences
 

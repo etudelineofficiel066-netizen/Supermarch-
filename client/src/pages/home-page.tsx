@@ -137,10 +137,10 @@ export default function HomePage() {
           <div className="relative z-10 max-w-6xl mx-auto px-4">
             <div className="text-center mb-8">
               <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 drop-shadow-lg">
-                Supermarché Local
+                Supermarché Mondial
               </h1>
               <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow-md">
-                Découvrez les meilleurs produits de marchands locaux
+                Découvrez les meilleurs produits de marchands du monde entier
               </p>
               <div className="max-w-2xl mx-auto">
                 <SearchFilters
@@ -254,8 +254,8 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
-              <h3 className="text-xl font-bold mb-4">SUPERMARCHE</h3>
-              <p className="text-gray-400 mb-4">La marketplace qui connecte les marchands locaux avec leurs clients.</p>
+              <h3 className="text-xl font-bold mb-4">SUPERMARCHÉ MONDIAL</h3>
+              <p className="text-gray-400 mb-4">La marketplace mondiale qui connecte les marchands internationaux avec leurs clients.</p>
             </div>
             
             <div>
@@ -287,7 +287,7 @@ export default function HomePage() {
           </div>
           
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; 2024 SUPERMARCHE. Tous droits réservés.</p>
+            <p>&copy; 2024 SUPERMARCHÉ MONDIAL. Tous droits réservés.</p>
           </div>
         </div>
       </footer>
