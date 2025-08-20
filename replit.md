@@ -1,0 +1,62 @@
+# Overview
+
+This is a full-stack e-commerce marketplace application built with React, Express.js, and PostgreSQL. The platform connects merchants with customers, allowing merchants to sell products through their own stores while administrators manage the marketplace. The application features user authentication, product management, order processing, payment integration with Stripe, and comprehensive dashboards for different user roles.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+
+The client-side is built with React and TypeScript, utilizing a component-based architecture with the following key decisions:
+
+- **UI Framework**: shadcn/ui components with Radix UI primitives for consistent, accessible design
+- **Styling**: Tailwind CSS for utility-first styling with custom color schemes and responsive design
+- **State Management**: TanStack React Query for server state management and caching
+- **Routing**: Wouter for lightweight client-side routing
+- **Forms**: React Hook Form with Zod validation for type-safe form handling
+- **Payment Processing**: Stripe React components for secure payment handling
+
+The application follows a role-based access pattern with protected routes and different dashboards for merchants, admins, and public users.
+
+## Backend Architecture
+
+The server-side uses Node.js with Express.js following a RESTful API design:
+
+- **Framework**: Express.js with TypeScript for type safety
+- **Authentication**: Passport.js with local strategy and session-based authentication
+- **Database ORM**: Drizzle ORM for type-safe database operations
+- **Session Management**: PostgreSQL-backed session storage for scalability
+- **API Structure**: Role-based middleware for authorization (merchant, admin, public)
+
+The backend implements middleware layers for authentication, authorization, and request logging.
+
+## Data Storage
+
+- **Primary Database**: PostgreSQL with Neon serverless for scalability
+- **ORM**: Drizzle ORM with schema-first approach for type safety
+- **Schema Design**: 
+  - Users table with role-based access (merchant, admin)
+  - Products linked to merchants with inventory tracking
+  - Orders with order items for detailed transaction records
+  - Status enums for order tracking and merchant approval workflows
+
+## Authentication & Authorization
+
+- **Strategy**: Session-based authentication using Passport.js
+- **Password Security**: Scrypt hashing with salt for secure password storage
+- **Role-Based Access**: Three user roles (customer, merchant, admin) with different permissions
+- **Merchant Approval**: Admin-controlled merchant approval process before store activation
+
+## External Dependencies
+
+- **Payment Processing**: Stripe for secure payment handling and merchant payouts
+- **Database Hosting**: Neon PostgreSQL for serverless database management
+- **File Storage**: Google Cloud Storage integration for product images and assets
+- **File Upload**: Uppy for drag-and-drop file uploads with AWS S3 compatibility
+- **Session Storage**: PostgreSQL-backed sessions using connect-pg-simple
+- **Development Tools**: Vite for fast development and build processes with HMR support
+
+The application architecture emphasizes type safety, scalability, and separation of concerns while providing a comprehensive e-commerce solution for multi-vendor marketplaces.

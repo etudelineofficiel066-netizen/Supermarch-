@@ -1,0 +1,275 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth } from "./auth";
+import { insertProductSchema, insertOrderSchema } from "@shared/schema";
+// Stripe will be configured when keys are provided
+let stripe: any = null;
+
+if (process.env.STRIPE_SECRET_KEY) {
+  const Stripe = require('stripe');
+  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2024-12-18",
+  });
+}
+
+// Middleware to check authentication
+function requireAuth(req: any, res: any, next: any) {
+  if (!req.isAuthenticated()) {
+    return res.sendStatus(401);
+  }
+  next();
+}
+
+// Middleware to check merchant role and approval
+function requireApprovedMerchant(req: any, res: any, next: any) {
+  if (!req.isAuthenticated() || req.user.role !== "merchant" || req.user.status !== "approved") {
+    return res.sendStatus(403);
+  }
+  next();
+}
+
+// Middleware to check admin role
+function requireAdmin(req: any, res: any, next: any) {
+  if (!req.isAuthenticated() || req.user.role !== "admin") {
+    return res.sendStatus(403);
+  }
+  next();
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup authentication
+  setupAuth(app);
+
+  // Public routes
+  
+  // Get all products (public)
+  app.get("/api/products", async (req, res) => {
+    try {
+      const products = await storage.getProducts();
+      res.json(products);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get single product (public)
+  app.get("/api/products/:id", async (req, res) => {
+    try {
+      const product = await storage.getProductById(req.params.id);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json(product);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Merchant routes
+  
+  // Get merchant's products
+  app.get("/api/merchant/products", requireApprovedMerchant, async (req, res) => {
+    try {
+      const products = await storage.getProductsByMerchant(req.user!.id);
+      res.json(products);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Create product
+  app.post("/api/merchant/products", requireApprovedMerchant, async (req, res) => {
+    try {
+      const validatedData = insertProductSchema.parse(req.body);
+      const product = await storage.createProduct({
+        ...validatedData,
+        merchantId: req.user!.id,
+      });
+      res.status(201).json(product);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Update product
+  app.put("/api/merchant/products/:id", requireApprovedMerchant, async (req, res) => {
+    try {
+      const product = await storage.getProductById(req.params.id);
+      if (!product || product.merchantId !== req.user!.id) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      const validatedData = insertProductSchema.partial().parse(req.body);
+      await storage.updateProduct(req.params.id, validatedData);
+      res.json({ message: "Product updated successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Delete product
+  app.delete("/api/merchant/products/:id", requireApprovedMerchant, async (req, res) => {
+    try {
+      const product = await storage.getProductById(req.params.id);
+      if (!product || product.merchantId !== req.user!.id) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      await storage.deleteProduct(req.params.id);
+      res.json({ message: "Product deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get merchant's orders
+  app.get("/api/merchant/orders", requireApprovedMerchant, async (req, res) => {
+    try {
+      const orders = await storage.getOrdersByMerchant(req.user!.id);
+      res.json(orders);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Update order status
+  app.put("/api/merchant/orders/:id/status", requireApprovedMerchant, async (req, res) => {
+    try {
+      const { status } = req.body;
+      const order = await storage.getOrderById(req.params.id);
+      
+      if (!order || order.merchantId !== req.user!.id) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      await storage.updateOrderStatus(req.params.id, status);
+      res.json({ message: "Order status updated successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Admin routes
+  
+  // Get pending merchants
+  app.get("/api/admin/merchants/pending", requireAdmin, async (req, res) => {
+    try {
+      const merchants = await storage.getPendingMerchants();
+      res.json(merchants);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Approve/reject merchant
+  app.put("/api/admin/merchants/:id/status", requireAdmin, async (req, res) => {
+    try {
+      const { status } = req.body;
+      await storage.updateUserStatus(req.params.id, status);
+      res.json({ message: `Merchant ${status} successfully` });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Get admin stats
+  app.get("/api/admin/stats", requireAdmin, async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Payment routes
+  
+  // Create payment intent
+  app.post("/api/create-payment-intent", async (req, res) => {
+    if (!stripe) {
+      return res.status(501).json({ message: "Stripe not configured. Please add your Stripe keys." });
+    }
+
+    try {
+      const { amount, merchantId, customerEmail, customerName, cartItems, deliveryAddress } = req.body;
+
+      // Calculate commission (3.5% default)
+      const commissionRate = 0.035;
+      const commissionAmount = amount * commissionRate;
+
+      // Create order first
+      const order = await storage.createOrder({
+        customerEmail,
+        customerName,
+        merchantId,
+        totalAmount: amount.toString(),
+        commissionAmount: commissionAmount.toString(),
+        deliveryAddress,
+      });
+
+      // Create order items
+      for (const item of cartItems) {
+        await storage.createOrderItem({
+          orderId: order.id,
+          productId: item.productId,
+          quantity: item.quantity,
+          price: item.price,
+        });
+      }
+
+      // Create payment intent
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: "eur",
+        metadata: {
+          orderId: order.id,
+          merchantId,
+          commissionAmount: commissionAmount.toString(),
+        },
+      });
+
+      // Update order with payment intent ID
+      await storage.updateOrderPaymentIntent(order.id, paymentIntent.id);
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        orderId: order.id 
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
+    }
+  });
+
+  // Webhook to handle payment success
+  app.post("/api/stripe-webhook", async (req, res) => {
+    if (!stripe) {
+      return res.status(501).json({ message: "Stripe not configured" });
+    }
+
+    const sig = req.headers['stripe-signature'];
+    let event;
+
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
+    } catch (err: any) {
+      console.log(`Webhook signature verification failed.`, err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    if (event.type === 'payment_intent.succeeded') {
+      const paymentIntent = event.data.object;
+      const orderId = paymentIntent.metadata.orderId;
+      
+      if (orderId) {
+        await storage.updateOrderStatus(orderId, "confirmed");
+      }
+    }
+
+    res.json({ received: true });
+  });
+
+  const httpServer = createServer(app);
+
+  return httpServer;
+}
