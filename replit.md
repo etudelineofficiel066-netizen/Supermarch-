@@ -8,6 +8,19 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Système de Livraison Complet (2025-08-20)
+- **Infrastructure complète** : Tables delivery_zones, carriers, delivery_tracking avec toutes les relations
+- **API robuste** : Routes de calcul, suivi, gestion des statuts et assignation des transporteurs
+- **Interface utilisateur** : Calculateur intégré au panier avec sélection zones et types de livraison
+- **Page de suivi** : Interface complète de tracking avec historique détaillé
+- **Gestion administrative** : Dashboard admin avec assignation transporteurs et mise à jour statuts
+- **Navigation améliorée** : Lien "Suivi" dans la barre de navigation principale
+- **Calculs intelligents** : Livraison gratuite automatique ≥50 000 F CFA, zones géographiques
+- **7 zones couvertes** : Dakar Centre/Banlieue, Thiès, Kaolack, Saint-Louis, Ziguinchor, Autres régions
+- **3 transporteurs** : Express Dakar (moto), Livraison Rapide SN (voiture), Transport Sénégal (camion)
+- **Composants réutilisables** : OrderDeliveryInfo, AdminDeliveryManagement pour extensions futures
+- **Base de données optimisée** : Colonnes de livraison ajoutées, contraintes et index appropriés
+
 ## Améliorations Avancées du Système de Panier (2025-01-20)
 - **Fonctionnalités intelligentes** : Auto-sauvegarde, historique et restauration de panier
 - **Gestion des favoris** : Système de wishlist intégré avec boutons cœur
