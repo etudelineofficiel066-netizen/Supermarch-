@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ProductWithMerchant } from "@shared/schema";
 import Navbar from "@/components/navbar";
 import ProductCard from "@/components/product-card";
 import MerchantCard from "@/components/merchant-card";
 import CartSidebar from "@/components/cart-sidebar";
+import SearchFilters from "@/components/search-filters";
+import { ProductGridSkeleton } from "@/components/product-skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Leaf, Laptop, Shirt, Home, Gamepad2, Book, MapPin, Shield, CheckCircle, UtensilsCrossed, Sparkles, Car, Heart, Palette, Gem } from "lucide-react";
@@ -21,6 +23,9 @@ interface CartItem {
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(null);
+  const [sortBy, setSortBy] = useState("newest");
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
@@ -28,11 +33,48 @@ export default function HomePage() {
     queryKey: ["/api/products"],
   });
 
-  const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    product.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    product.merchant.storeName?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredAndSortedProducts = useMemo(() => {
+    let filtered = products.filter(product => {
+      // Recherche textuelle
+      const matchesSearch = !searchQuery || (
+        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.merchant.storeName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.merchant.username.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+      // Filtre par catégorie
+      const matchesCategory = !selectedCategory || 
+        product.category?.toLowerCase() === selectedCategory.toLowerCase();
+
+      // Filtre par prix
+      const price = parseFloat(product.price);
+      const matchesPrice = !priceRange || 
+        (price >= priceRange.min && (priceRange.max === Infinity || price <= priceRange.max));
+
+      return matchesSearch && matchesCategory && matchesPrice;
+    });
+
+    // Tri des résultats
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case "price-asc":
+          return parseFloat(a.price) - parseFloat(b.price);
+        case "price-desc":
+          return parseFloat(b.price) - parseFloat(a.price);
+        case "name":
+          return a.name.localeCompare(b.name, 'fr');
+        case "newest":
+        default:
+          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return dateB - dateA;
+      }
+    });
+
+    return filtered;
+  }, [products, searchQuery, selectedCategory, priceRange, sortBy]);
 
   const featuredMerchants = products.reduce((acc, product) => {
     const merchant = product.merchant;
@@ -110,32 +152,26 @@ export default function HomePage() {
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Hero Section */}
-        <section className="mb-12">
-          <div 
-            className="relative rounded-2xl overflow-hidden h-64 md:h-80"
-            style={{
-              backgroundImage: "url('https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=600')",
-              backgroundSize: "cover",
-              backgroundPosition: "center"
-            }}
-          >
-            <div className="absolute inset-0 bg-black bg-opacity-40"></div>
-            <div className="relative z-10 flex items-center justify-center h-full text-center text-white">
-              <div>
-                <h2 className="text-4xl md:text-6xl font-bold mb-4">Découvrez nos Marchands</h2>
-                <p className="text-xl md:text-2xl mb-6">Des produits de qualité, directement de nos partenaires locaux</p>
-                <div className="max-w-lg mx-auto">
-                  <div className="relative">
-                    <Input
-                      type="text"
-                      placeholder="Rechercher des produits..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 pr-4 py-3 text-gray-900"
-                    />
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  </div>
-                </div>
+        <section className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent py-16 mb-12">
+          <div className="max-w-6xl mx-auto px-4">
+            <div className="text-center mb-8">
+              <h1 className="text-4xl font-bold text-gray-900 mb-4">
+                Supermarché Local
+              </h1>
+              <p className="text-xl text-gray-600 mb-8">
+                Découvrez les meilleurs produits de marchands locaux
+              </p>
+              <div className="max-w-2xl mx-auto">
+                <SearchFilters
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  selectedCategory={selectedCategory}
+                  onCategoryChange={setSelectedCategory}
+                  priceRange={priceRange}
+                  onPriceRangeChange={setPriceRange}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
+                />
               </div>
             </div>
           </div>
@@ -168,7 +204,7 @@ export default function HomePage() {
               return (
                 <button
                   key={category.name}
-                  onClick={() => setSearchQuery(category.name.toLowerCase())}
+                  onClick={() => setSelectedCategory(category.name.toLowerCase())}
                   className="text-center hover:scale-105 transition-transform"
                 >
                   <div className={`${category.bgColor} rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center`}>
@@ -183,29 +219,35 @@ export default function HomePage() {
 
         {/* Featured Products */}
         <section className="mb-12">
-          <h3 className="text-2xl font-bold text-gray-900 mb-6">
-            {searchQuery ? `Résultats pour "${searchQuery}"` : "Produits en Vedette"}
-          </h3>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-2xl font-bold text-gray-900">
+              {searchQuery || selectedCategory || priceRange ? 
+                `Résultats (${filteredAndSortedProducts.length})` : 
+                "Produits en Vedette"
+              }
+            </h3>
+            <div className="text-sm text-gray-500">
+              {sortBy === "newest" && "Plus récents"}
+              {sortBy === "price-asc" && "Prix croissant"}
+              {sortBy === "price-desc" && "Prix décroissant"}
+              {sortBy === "name" && "Ordre alphabétique"}
+            </div>
+          </div>
           
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="animate-pulse">
-                  <div className="bg-gray-300 rounded-xl h-48 mb-4"></div>
-                  <div className="bg-gray-300 h-4 rounded mb-2"></div>
-                  <div className="bg-gray-300 h-4 rounded w-3/4"></div>
-                </div>
-              ))}
-            </div>
-          ) : filteredProducts.length === 0 ? (
+            <ProductGridSkeleton count={8} />
+          ) : filteredAndSortedProducts.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-500 text-lg">
-                {searchQuery ? "Aucun produit trouvé pour votre recherche." : "Aucun produit disponible pour le moment."}
+                {(searchQuery || selectedCategory || priceRange) ? 
+                  "Aucun produit trouvé pour vos critères de recherche." : 
+                  "Aucun produit disponible pour le moment."
+                }
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredProducts.map((product) => (
+              {filteredAndSortedProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}

@@ -38,11 +38,22 @@ Preferred communication style: Simple, everyday language.
 - Suppression en cascade des produits associés au marchand
 - Boutons visibles uniquement dans les onglets "Approuvés" et "Tous"
 
+## Système de Filtration Avancé des Produits (2025-01-20)
+- Système de filtration intelligent avec logique optimale pour navigation marketplace
+- Recherche textuelle avancée (nom, description, catégorie, marchand)
+- Filtres par catégorie avec 15 catégories localisées pour l'Afrique de l'Ouest
+- Filtres de prix avec gammes prédéfinies et prix personnalisés en F CFA
+- Système de tri (plus récents, prix croissant/décroissant, alphabétique)
+- Interface utilisateur intuitive avec filtres actifs visibles
+- Composant SearchFilters réutilisable avec état collapsible
+- Logique de filtrage combiné (recherche + catégorie + prix + tri)
+- Compteur de résultats dynamique et messages contextuels
+- Performance optimisée avec useMemo pour filtrage en temps réel
+
 ## Optimisations Système et UX (2025-01-20)
 - Système de gestion d'erreurs avec Error Boundary pour une meilleure stabilité
 - Composants de chargement et squelettes pour améliorer l'expérience utilisateur
 - Middleware de validation et rate limiting pour sécuriser les API
-- Système de recherche avancée avec filtres par catégorie et prix
 - Hook de panier local avec persistance et validation multi-marchands
 - Composants réutilisables pour badges de catégories et statuts
 - Index de recherche textuelle français pour performance des requêtes

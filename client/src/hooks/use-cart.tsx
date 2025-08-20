@@ -63,7 +63,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         quantity: 1,
         merchantId: product.merchantId,
         merchantName: product.merchant.storeName || product.merchant.username,
-        imageUrl: product.imageUrl,
+        imageUrl: product.imageUrl || undefined,
       };
 
       return [...currentItems, newItem];
