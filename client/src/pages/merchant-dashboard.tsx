@@ -407,6 +407,15 @@ export default function MerchantDashboard() {
                               <SelectItem value="maison">Maison</SelectItem>
                               <SelectItem value="jeux">Jeux</SelectItem>
                               <SelectItem value="livres">Livres</SelectItem>
+                              <SelectItem value="alimentation">Alimentation</SelectItem>
+                              <SelectItem value="beaute">Beauté</SelectItem>
+                              <SelectItem value="auto">Auto</SelectItem>
+                              <SelectItem value="sante">Santé</SelectItem>
+                              <SelectItem value="art">Art</SelectItem>
+                              <SelectItem value="bijoux">Bijoux</SelectItem>
+                              <SelectItem value="agriculture">Agriculture</SelectItem>
+                              <SelectItem value="textile">Textile traditionnel</SelectItem>
+                              <SelectItem value="artisanat">Artisanat local</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>

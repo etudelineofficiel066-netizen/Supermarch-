@@ -7,7 +7,7 @@ import MerchantCard from "@/components/merchant-card";
 import CartSidebar from "@/components/cart-sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Leaf, Laptop, Shirt, Home, Gamepad2, Book, MapPin, Shield, CheckCircle } from "lucide-react";
+import { Search, Leaf, Laptop, Shirt, Home, Gamepad2, Book, MapPin, Shield, CheckCircle, UtensilsCrossed, Sparkles, Car, Heart, Palette, Gem } from "lucide-react";
 
 interface CartItem {
   productId: string;
@@ -90,6 +90,15 @@ export default function HomePage() {
     { name: "Maison", icon: Home, color: "orange" },
     { name: "Jeux", icon: Gamepad2, color: "red" },
     { name: "Livres", icon: Book, color: "indigo" },
+    { name: "Alimentation", icon: UtensilsCrossed, color: "amber" },
+    { name: "Beauté", icon: Sparkles, color: "pink" },
+    { name: "Auto", icon: Car, color: "slate" },
+    { name: "Santé", icon: Heart, color: "rose" },
+    { name: "Art", icon: Palette, color: "violet" },
+    { name: "Bijoux", icon: Gem, color: "yellow" },
+    { name: "Agriculture", icon: Leaf, color: "emerald" },
+    { name: "Textile", icon: Shirt, color: "cyan" },
+    { name: "Artisanat", icon: Palette, color: "teal" },
   ];
 
   return (

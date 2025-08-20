@@ -219,6 +219,15 @@ export default function AuthPage() {
                                 <SelectItem value="home">Maison & Jardin</SelectItem>
                                 <SelectItem value="books">Livres & Culture</SelectItem>
                                 <SelectItem value="sports">Sports & Loisirs</SelectItem>
+                                <SelectItem value="alimentation">Alimentation</SelectItem>
+                                <SelectItem value="beaute">Beauté & Cosmétiques</SelectItem>
+                                <SelectItem value="auto">Automobile</SelectItem>
+                                <SelectItem value="sante">Santé & Bien-être</SelectItem>
+                                <SelectItem value="art">Art & Décoration</SelectItem>
+                                <SelectItem value="bijoux">Bijoux & Montres</SelectItem>
+                                <SelectItem value="agriculture">Agriculture & Elevage</SelectItem>
+                                <SelectItem value="textile">Textile traditionnel</SelectItem>
+                                <SelectItem value="artisanat">Artisanat local</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
