@@ -50,6 +50,13 @@ export default function AuthPage() {
     loginMutation.mutate(loginData);
   };
 
+  const handleAdminLogin = () => {
+    loginMutation.mutate({
+      email: 'admin@supermarche.com',
+      password: 'admin123'
+    });
+  };
+
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
     registerMutation.mutate(registerData);
@@ -117,6 +124,21 @@ export default function AuthPage() {
                         {loginMutation.isPending ? "Connexion..." : "Se connecter"}
                       </Button>
                     </form>
+                    
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <Button 
+                        onClick={handleAdminLogin}
+                        variant="outline"
+                        className="w-full" 
+                        disabled={loginMutation.isPending}
+                      >
+                        <Shield className="mr-2 h-4 w-4" />
+                        {loginMutation.isPending ? "Connexion..." : "Connexion Administrateur"}
+                      </Button>
+                      <p className="text-xs text-gray-500 text-center mt-2">
+                        Accès réservé aux administrateurs de la plateforme
+                      </p>
+                    </div>
                   </TabsContent>
 
                   <TabsContent value="register">
