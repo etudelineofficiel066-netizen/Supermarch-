@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Store, MapPin, Star } from 'lucide-react';
+import { Store, MapPin, Star, Shield, CheckCircle } from 'lucide-react';
 
 interface Merchant {
   id: string;
@@ -10,6 +10,11 @@ interface Merchant {
   storeDescription?: string | null;
   status: string;
   role: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  city?: string | null;
+  region?: string | null;
+  idNumber?: string | null;
 }
 
 interface MerchantCardProps {
@@ -45,6 +50,30 @@ export default function MerchantCard({ merchant, productCount = 0 }: MerchantCar
             {merchant.storeDescription}
           </p>
         )}
+
+        {/* Informations de vérification */}
+        <div className="mb-3 space-y-2">
+          {merchant.firstName && merchant.lastName && (
+            <div className="flex items-center text-xs text-gray-600">
+              <CheckCircle className="w-3 h-3 text-green-500 mr-1" />
+              <span>{merchant.firstName} {merchant.lastName}</span>
+            </div>
+          )}
+          
+          {merchant.city && merchant.region && (
+            <div className="flex items-center text-xs text-gray-600">
+              <MapPin className="w-3 h-3 text-blue-500 mr-1" />
+              <span>{merchant.city}, {merchant.region}</span>
+            </div>
+          )}
+          
+          {merchant.idNumber && (
+            <div className="flex items-center text-xs text-gray-600">
+              <Shield className="w-3 h-3 text-purple-500 mr-1" />
+              <span>Identité vérifiée</span>
+            </div>
+          )}
+        </div>
 
         <div className="flex items-center justify-between text-sm text-gray-500">
           <div className="flex items-center space-x-1">

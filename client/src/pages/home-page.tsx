@@ -7,7 +7,7 @@ import MerchantCard from "@/components/merchant-card";
 import CartSidebar from "@/components/cart-sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Leaf, Laptop, Shirt, Home, Gamepad2, Book } from "lucide-react";
+import { Search, Leaf, Laptop, Shirt, Home, Gamepad2, Book, MapPin, Shield, CheckCircle } from "lucide-react";
 
 interface CartItem {
   productId: string;

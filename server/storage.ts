@@ -15,6 +15,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUserStatus(id: string, status: "pending" | "approved" | "rejected"): Promise<void>;
   updateUserStripeInfo(id: string, customerId?: string, accountId?: string): Promise<void>;
+  updateMerchantVerificationInfo(id: string, verificationData: Partial<InsertUser>): Promise<void>;
   
   // Product methods
   getProducts(): Promise<ProductWithMerchant[]>;
@@ -95,6 +96,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id));
   }
 
+  async updateMerchantVerificationInfo(id: string, verificationData: Partial<InsertUser>): Promise<void> {
+    await db
+      .update(users)
+      .set(verificationData)
+      .where(eq(users.id, id));
+  }
+
   async getProducts(): Promise<ProductWithMerchant[]> {
     return await db
       .select({
@@ -112,6 +120,13 @@ export class DatabaseStorage implements IStorage {
           id: users.id,
           storeName: users.storeName,
           username: users.username,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          city: users.city,
+          region: users.region,
+          idNumber: users.idNumber,
+          status: users.status,
+          role: users.role,
         },
       })
       .from(products)

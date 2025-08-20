@@ -18,6 +18,26 @@ export const users = pgTable("users", {
   storeName: text("store_name"),
   storeDescription: text("store_description"),
   storeCategory: text("store_category"),
+  
+  // Informations d'identité du marchand
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  phoneNumber: text("phone_number"),
+  idNumber: text("id_number"), // Numéro de pièce d'identité
+  idType: text("id_type"), // Type de pièce (CNI, Passeport, etc.)
+  
+  // Informations de localisation
+  businessAddress: text("business_address"),
+  city: text("city"),
+  region: text("region"),
+  country: text("country").default("Senegal"),
+  postalCode: text("postal_code"),
+  businessPhone: text("business_phone"),
+  
+  // Documents de vérification
+  idDocumentUrl: text("id_document_url"), // URL du document d'identité scanné
+  businessLicenseUrl: text("business_license_url"), // Licence commerciale si applicable
+  
   stripeCustomerId: text("stripe_customer_id"),
   stripeAccountId: text("stripe_account_id"),
   createdAt: timestamp("created_at").defaultNow(),

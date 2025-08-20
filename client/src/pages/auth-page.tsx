@@ -30,6 +30,19 @@ export default function AuthPage() {
     storeName: "",
     storeDescription: "",
     storeCategory: "",
+    // Informations personnelles
+    firstName: "",
+    lastName: "",
+    phoneNumber: "",
+    idNumber: "",
+    idType: "CNI",
+    // Informations de localisation
+    businessAddress: "",
+    city: "",
+    region: "",
+    country: "Senegal",
+    postalCode: "",
+    businessPhone: "",
   });
 
   // Redirect if already logged in
@@ -220,6 +233,146 @@ export default function AuthPage() {
                             />
                           </div>
 
+                          {/* Section Informations Personnelles */}
+                          <div className="border-t pt-4 mt-4">
+                            <h3 className="text-lg font-medium text-gray-900 mb-3">Informations Personnelles</h3>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="space-y-2">
+                                <Label htmlFor="first-name">Prénom</Label>
+                                <Input
+                                  id="first-name"
+                                  type="text"
+                                  required
+                                  value={registerData.firstName}
+                                  onChange={(e) => setRegisterData(prev => ({ ...prev, firstName: e.target.value }))}
+                                />
+                              </div>
+
+                              <div className="space-y-2">
+                                <Label htmlFor="last-name">Nom</Label>
+                                <Input
+                                  id="last-name"
+                                  type="text"
+                                  required
+                                  value={registerData.lastName}
+                                  onChange={(e) => setRegisterData(prev => ({ ...prev, lastName: e.target.value }))}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-2">
+                              <Label htmlFor="phone-number">Numéro de téléphone</Label>
+                              <Input
+                                id="phone-number"
+                                type="tel"
+                                required
+                                placeholder="+221 77 123 45 67"
+                                value={registerData.phoneNumber}
+                                onChange={(e) => setRegisterData(prev => ({ ...prev, phoneNumber: e.target.value }))}
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="space-y-2">
+                                <Label htmlFor="id-type">Type de pièce d'identité</Label>
+                                <Select
+                                  value={registerData.idType}
+                                  onValueChange={(value) => 
+                                    setRegisterData(prev => ({ ...prev, idType: value }))
+                                  }
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Choisir le type" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="CNI">Carte Nationale d'Identité</SelectItem>
+                                    <SelectItem value="Passeport">Passeport</SelectItem>
+                                    <SelectItem value="Permis">Permis de Conduire</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+
+                              <div className="space-y-2">
+                                <Label htmlFor="id-number">Numéro de la pièce</Label>
+                                <Input
+                                  id="id-number"
+                                  type="text"
+                                  required
+                                  placeholder="Ex: 1234567890123"
+                                  value={registerData.idNumber}
+                                  onChange={(e) => setRegisterData(prev => ({ ...prev, idNumber: e.target.value }))}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Section Localisation */}
+                          <div className="border-t pt-4 mt-4">
+                            <h3 className="text-lg font-medium text-gray-900 mb-3">Localisation de votre Business</h3>
+                            
+                            <div className="space-y-2">
+                              <Label htmlFor="business-address">Adresse commerciale</Label>
+                              <Textarea
+                                id="business-address"
+                                placeholder="Adresse complète de votre boutique..."
+                                required
+                                value={registerData.businessAddress}
+                                onChange={(e) => setRegisterData(prev => ({ ...prev, businessAddress: e.target.value }))}
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="space-y-2">
+                                <Label htmlFor="city">Ville</Label>
+                                <Input
+                                  id="city"
+                                  type="text"
+                                  required
+                                  placeholder="Ex: Dakar"
+                                  value={registerData.city}
+                                  onChange={(e) => setRegisterData(prev => ({ ...prev, city: e.target.value }))}
+                                />
+                              </div>
+
+                              <div className="space-y-2">
+                                <Label htmlFor="region">Région</Label>
+                                <Input
+                                  id="region"
+                                  type="text"
+                                  required
+                                  placeholder="Ex: Dakar"
+                                  value={registerData.region}
+                                  onChange={(e) => setRegisterData(prev => ({ ...prev, region: e.target.value }))}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="space-y-2">
+                                <Label htmlFor="postal-code">Code postal (optionnel)</Label>
+                                <Input
+                                  id="postal-code"
+                                  type="text"
+                                  placeholder="Ex: 10000"
+                                  value={registerData.postalCode}
+                                  onChange={(e) => setRegisterData(prev => ({ ...prev, postalCode: e.target.value }))}
+                                />
+                              </div>
+
+                              <div className="space-y-2">
+                                <Label htmlFor="business-phone">Téléphone commercial</Label>
+                                <Input
+                                  id="business-phone"
+                                  type="tel"
+                                  placeholder="+221 33 123 45 67"
+                                  value={registerData.businessPhone}
+                                  onChange={(e) => setRegisterData(prev => ({ ...prev, businessPhone: e.target.value }))}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
                       <Button 
                         type="submit" 
                         className="w-full" 
@@ -238,26 +391,26 @@ export default function AuthPage() {
           <div className="text-center lg:text-left">
             <div className="max-w-lg mx-auto lg:mx-0">
               <h2 className="text-4xl font-bold text-gray-900 mb-6">
-                Rejoignez la Marketplace de Demain
+                Rejoignez la Marketplace de Confiance
               </h2>
               <p className="text-xl text-gray-600 mb-8">
-                SUPERMARCHE connecte les marchands locaux avec leurs clients grâce à une plateforme moderne et intuitive.
+                SUPERMARCHE connecte les marchands vérifiés avec leurs clients grâce à une plateforme sécurisée et transparente.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
                   <Store className="w-8 h-8 text-primary mb-4 mx-auto sm:mx-0" />
-                  <h3 className="font-semibold text-gray-900 mb-2">Pour les Marchands</h3>
+                  <h3 className="font-semibold text-gray-900 mb-2">Marchands Vérifiés</h3>
                   <p className="text-sm text-gray-600">
-                    Gérez vos produits, suivez vos commandes et développez votre activité.
+                    Inscription avec vérification d'identité pour établir la confiance des clients.
                   </p>
                 </div>
 
                 <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
                   <Shield className="w-8 h-8 text-secondary mb-4 mx-auto sm:mx-0" />
-                  <h3 className="font-semibold text-gray-900 mb-2">Sécurisé</h3>
+                  <h3 className="font-semibold text-gray-900 mb-2">Traçabilité</h3>
                   <p className="text-sm text-gray-600">
-                    Paiements sécurisés et transactions protégées pour tous.
+                    Localisation précise et identité vérifiée de chaque marchand.
                   </p>
                 </div>
               </div>
