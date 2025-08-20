@@ -8,6 +8,15 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Optimisation Base de Données pour Gros Volumes (2025-01-20)
+- PostgreSQL configuré avec des index optimisés pour performance sur gros volumes
+- 18 index stratégiques créés sur les colonnes critiques (email, merchant_id, status, etc.)
+- Service de monitoring intégré avec statistiques automatiques au démarrage
+- Système d'optimisation automatique périodique (VACUUM ANALYZE toutes les heures)
+- Schema étendu avec champs supplémentaires pour e-commerce avancé (SKU, tags, variantes, etc.)
+- Précision augmentée pour les montants (12 décimales au lieu de 10)
+- Structure prête pour des millions d'enregistrements avec performance maintenue
+
 ## Interface Administrateur Améliorée - Gestion Complète des Marchands (2025-01-20)
 - Interface administrateur avec système d'onglets pour tous les marchands
 - Affichage détaillé des informations personnelles et de localisation

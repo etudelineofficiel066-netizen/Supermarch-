@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { storage } from "./storage";
+import { logDatabaseStats, databaseMonitor } from "./database-monitor";
 
 const app = express();
 app.use(express.json());
@@ -69,7 +70,20 @@ app.use((req, res, next) => {
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
+  }, async () => {
     log(`serving on port ${port}`);
+    
+    // Afficher les statistiques de la base de données au démarrage
+    await logDatabaseStats();
+    
+    // Optimiser la base de données périodiquement (toutes les heures)
+    setInterval(async () => {
+      try {
+        await databaseMonitor.optimizeDatabase();
+        await logDatabaseStats();
+      } catch (error) {
+        console.error('Erreur lors de l\'optimisation périodique:', error);
+      }
+    }, 60 * 60 * 1000); // 1 heure
   });
 })();
