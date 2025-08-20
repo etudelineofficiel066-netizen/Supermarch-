@@ -82,14 +82,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create product
   app.post("/api/merchant/products", requireApprovedMerchant, async (req, res) => {
     try {
+      console.log("Received product data:", req.body);
       const validatedData = insertProductSchema.parse(req.body);
+      console.log("Validated data:", validatedData);
       const product = await storage.createProduct({
         ...validatedData,
         merchantId: req.user!.id,
       });
       res.status(201).json(product);
     } catch (error: any) {
-      res.status(400).json({ message: error.message });
+      console.error("Product creation error:", error);
+      if (error.errors) {
+        console.error("Validation errors:", error.errors);
+        res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors,
+          received: req.body 
+        });
+      } else {
+        res.status(400).json({ message: error.message });
+      }
     }
   });
 

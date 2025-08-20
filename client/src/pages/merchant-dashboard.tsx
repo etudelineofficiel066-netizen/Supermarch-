@@ -73,6 +73,11 @@ export default function MerchantDashboard() {
   const createProductMutation = useMutation({
     mutationFn: async (product: any) => {
       const res = await apiRequest("POST", "/api/merchant/products", product);
+      if (!res.ok) {
+        const errorData = await res.json();
+        console.error("Product creation failed:", errorData);
+        throw new Error(errorData.message || "Failed to create product");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -80,6 +85,14 @@ export default function MerchantDashboard() {
       setProductDialogOpen(false);
       resetForm();
       toast({ title: "Produit créé avec succès" });
+    },
+    onError: (error: any) => {
+      console.error("Create product error:", error);
+      toast({
+        title: "Erreur",
+        description: error.message || "Erreur lors de la création du produit",
+        variant: "destructive",
+      });
     },
   });
 
@@ -189,11 +202,16 @@ export default function MerchantDashboard() {
   const handleProductSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const productData = {
-      ...productForm,
-      price: parseFloat(productForm.price),
+      name: productForm.name,
+      description: productForm.description || null,
+      price: productForm.price,
+      category: productForm.category || null,
+      imageUrl: uploadedImageUrl || productForm.imageUrl || null,
       stock: parseInt(productForm.stock) || 0,
-      imageUrl: uploadedImageUrl || productForm.imageUrl,
+      isActive: true,
     };
+    
+    console.log("Frontend sending product data:", productData);
 
     if (editingProduct) {
       updateProductMutation.mutate({ id: editingProduct.id, ...productData });
