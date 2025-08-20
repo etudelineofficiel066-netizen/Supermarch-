@@ -38,9 +38,19 @@ Preferred communication style: Simple, everyday language.
 - Suppression en cascade des produits associés au marchand
 - Boutons visibles uniquement dans les onglets "Approuvés" et "Tous"
 
+## Optimisations Système et UX (2025-01-20)
+- Système de gestion d'erreurs avec Error Boundary pour une meilleure stabilité
+- Composants de chargement et squelettes pour améliorer l'expérience utilisateur
+- Middleware de validation et rate limiting pour sécuriser les API
+- Système de recherche avancée avec filtres par catégorie et prix
+- Hook de panier local avec persistance et validation multi-marchands
+- Composants réutilisables pour badges de catégories et statuts
+- Index de recherche textuelle français pour performance des requêtes
+- Headers de sécurité et middleware de logging pour production
+
 ## Optimisation Base de Données pour Gros Volumes (2025-01-20)
 - PostgreSQL configuré avec des index optimisés pour performance sur gros volumes
-- 18 index stratégiques créés sur les colonnes critiques (email, merchant_id, status, etc.)
+- 19 index stratégiques créés sur les colonnes critiques (email, merchant_id, status, etc.)
 - Service de monitoring intégré avec statistiques automatiques au démarrage
 - Système d'optimisation automatique périodique (VACUUM ANALYZE toutes les heures)
 - Schema étendu avec champs supplémentaires pour e-commerce avancé (SKU, tags, variantes, etc.)
