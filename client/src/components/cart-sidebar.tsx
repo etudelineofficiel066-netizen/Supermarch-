@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLocation } from 'wouter';
+import { formatPrice } from '@/lib/currency';
 
 interface CartItem {
   productId: string;
@@ -105,7 +106,7 @@ export default function CartSidebar({
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between mb-3">
                       <Badge variant="secondary">{merchantData.merchantName}</Badge>
-                      <span className="text-sm font-medium">€{merchantData.total.toFixed(2)}</span>
+                      <span className="text-sm font-medium">{formatPrice(merchantData.total)}</span>
                     </div>
                     
                     <div className="space-y-3">
@@ -120,7 +121,7 @@ export default function CartSidebar({
                           )}
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-gray-900 truncate">{item.name}</p>
-                            <p className="text-sm text-gray-500">€{item.price.toFixed(2)}</p>
+                            <p className="text-sm text-gray-500">{formatPrice(item.price)}</p>
                           </div>
                           
                           <div className="flex items-center space-x-1">
@@ -164,7 +165,7 @@ export default function CartSidebar({
           <div className="border-t pt-4 mt-4">
             <div className="flex items-center justify-between mb-4">
               <span className="text-lg font-semibold">Total</span>
-              <span className="text-lg font-bold text-primary">€{totalAmount.toFixed(2)}</span>
+              <span className="text-lg font-bold text-primary">{formatPrice(totalAmount)}</span>
             </div>
             
             <div className="space-y-2">

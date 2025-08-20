@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ShoppingBag, TrendingUp, Clock, Star, Plus, Edit2, Trash2, Package, LogOut, Upload, Camera } from "lucide-react";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { useLocation } from "wouter";
+import { formatPrice } from "@/lib/currency";
 
 export default function MerchantDashboard() {
   const { user, logoutMutation } = useAuth();
@@ -298,7 +299,7 @@ export default function MerchantDashboard() {
                 </div>
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-600">Ventes ce Mois</p>
-                  <p className="text-2xl font-bold text-gray-900">€{stats.monthlySales.toFixed(2)}</p>
+                  <p className="text-2xl font-bold text-gray-900">{formatPrice(stats.monthlySales)}</p>
                 </div>
               </div>
             </CardContent>
@@ -379,7 +380,7 @@ export default function MerchantDashboard() {
                         </div>
 
                         <div>
-                          <Label htmlFor="price">Prix (€)</Label>
+                          <Label htmlFor="price">Prix (F CFA)</Label>
                           <Input
                             id="price"
                             type="number"
@@ -484,7 +485,7 @@ export default function MerchantDashboard() {
                           )}
                           <div>
                             <p className="font-medium text-gray-900">{product.name}</p>
-                            <p className="text-sm text-gray-600">€{product.price}</p>
+                            <p className="text-sm text-gray-600">{formatPrice(product.price)}</p>
                             <p className="text-xs text-gray-500">Stock: {product.stock || 0}</p>
                           </div>
                         </div>
@@ -539,7 +540,7 @@ export default function MerchantDashboard() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold text-gray-900">€{Number(order.totalAmount).toFixed(2)}</p>
+                            <p className="font-semibold text-gray-900">{formatPrice(order.totalAmount)}</p>
                             <Badge variant={getStatusBadge(order.status!).variant}>
                               {getStatusBadge(order.status!).label}
                             </Badge>
@@ -551,7 +552,7 @@ export default function MerchantDashboard() {
                           <div className="space-y-1">
                             {order.orderItems.map((item) => (
                               <div key={item.id} className="text-sm text-gray-600">
-                                {item.product.name} x{item.quantity} - €{Number(item.price).toFixed(2)}
+                                {item.product.name} x{item.quantity} - {formatPrice(item.price)}
                               </div>
                             ))}
                           </div>

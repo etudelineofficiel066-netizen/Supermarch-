@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowLeft, CreditCard } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
+import { formatPrice } from '@/lib/currency';
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
@@ -88,7 +89,7 @@ const CheckoutForm = ({ checkoutData }: { checkoutData: CheckoutData }) => {
         className="w-full"
         size="lg"
       >
-        {processing ? "Traitement..." : `Payer €${checkoutData.totalAmount.toFixed(2)}`}
+        {processing ? "Traitement..." : `Payer ${formatPrice(checkoutData.totalAmount)}`}
       </Button>
     </form>
   );
@@ -186,14 +187,14 @@ export default function CheckoutPage() {
                       <p className="font-medium">{item.name}</p>
                       <p className="text-sm text-gray-600">Quantité: {item.quantity}</p>
                     </div>
-                    <p className="font-medium">€{(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium">{formatPrice(item.price * item.quantity)}</p>
                   </div>
                 ))}
                 
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between text-lg font-bold">
                     <span>Total</span>
-                    <span>€{checkoutData.totalAmount.toFixed(2)}</span>
+                    <span>{formatPrice(checkoutData.totalAmount)}</span>
                   </div>
                 </div>
               </CardContent>

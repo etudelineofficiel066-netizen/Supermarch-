@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ShoppingCart } from "lucide-react";
+import { formatPrice } from "@/lib/currency";
 
 interface ProductCardProps {
   product: ProductWithMerchant;
@@ -46,7 +47,7 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
         )}
         
         <div className="flex items-center justify-between">
-          <span className="text-lg font-bold text-primary">€{Number(product.price).toFixed(2)}</span>
+          <span className="text-lg font-bold text-primary">{formatPrice(product.price)}</span>
           <Button size="sm" onClick={onAddToCart}>
             <ShoppingCart className="w-4 h-4 mr-1" />
             Ajouter
