@@ -8,6 +8,13 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Enrichissement des Catégories de Produits (2025-01-20)
+- Ajout de 9 nouvelles catégories : Alimentation, Beauté, Auto, Santé, Art, Bijoux, Agriculture, Textile traditionnel, Artisanat local
+- Catégories adaptées au marché ouest-africain avec secteurs locaux spécialisés
+- Mise à jour cohérente dans toutes les interfaces : page d'accueil, tableau de bord marchand, inscription
+- Classes Tailwind CSS fixes pour éviter les problèmes de génération dynamique
+- 15 catégories totales avec icônes colorées et fonctionnalité de filtrage
+
 ## Migration Monétaire vers F CFA (2025-01-20)
 - Mise à jour de toutes les références monétaires d'euros vers Franc CFA (F CFA)
 - Changement de la devise Stripe de "eur" vers "xof" (code ISO pour F CFA)

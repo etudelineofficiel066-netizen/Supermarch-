@@ -84,21 +84,21 @@ export default function HomePage() {
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const categories = [
-    { name: "Bio", icon: Leaf, color: "green" },
-    { name: "Tech", icon: Laptop, color: "blue" },
-    { name: "Mode", icon: Shirt, color: "purple" },
-    { name: "Maison", icon: Home, color: "orange" },
-    { name: "Jeux", icon: Gamepad2, color: "red" },
-    { name: "Livres", icon: Book, color: "indigo" },
-    { name: "Alimentation", icon: UtensilsCrossed, color: "amber" },
-    { name: "Beauté", icon: Sparkles, color: "pink" },
-    { name: "Auto", icon: Car, color: "slate" },
-    { name: "Santé", icon: Heart, color: "rose" },
-    { name: "Art", icon: Palette, color: "violet" },
-    { name: "Bijoux", icon: Gem, color: "yellow" },
-    { name: "Agriculture", icon: Leaf, color: "emerald" },
-    { name: "Textile", icon: Shirt, color: "cyan" },
-    { name: "Artisanat", icon: Palette, color: "teal" },
+    { name: "Bio", icon: Leaf, bgColor: "bg-green-100", textColor: "text-green-600" },
+    { name: "Tech", icon: Laptop, bgColor: "bg-blue-100", textColor: "text-blue-600" },
+    { name: "Mode", icon: Shirt, bgColor: "bg-purple-100", textColor: "text-purple-600" },
+    { name: "Maison", icon: Home, bgColor: "bg-orange-100", textColor: "text-orange-600" },
+    { name: "Jeux", icon: Gamepad2, bgColor: "bg-red-100", textColor: "text-red-600" },
+    { name: "Livres", icon: Book, bgColor: "bg-indigo-100", textColor: "text-indigo-600" },
+    { name: "Alimentation", icon: UtensilsCrossed, bgColor: "bg-amber-100", textColor: "text-amber-600" },
+    { name: "Beauté", icon: Sparkles, bgColor: "bg-pink-100", textColor: "text-pink-600" },
+    { name: "Auto", icon: Car, bgColor: "bg-slate-100", textColor: "text-slate-600" },
+    { name: "Santé", icon: Heart, bgColor: "bg-rose-100", textColor: "text-rose-600" },
+    { name: "Art", icon: Palette, bgColor: "bg-violet-100", textColor: "text-violet-600" },
+    { name: "Bijoux", icon: Gem, bgColor: "bg-yellow-100", textColor: "text-yellow-600" },
+    { name: "Agriculture", icon: Leaf, bgColor: "bg-emerald-100", textColor: "text-emerald-600" },
+    { name: "Textile", icon: Shirt, bgColor: "bg-cyan-100", textColor: "text-cyan-600" },
+    { name: "Artisanat", icon: Palette, bgColor: "bg-teal-100", textColor: "text-teal-600" },
   ];
 
   return (
@@ -171,8 +171,8 @@ export default function HomePage() {
                   onClick={() => setSearchQuery(category.name.toLowerCase())}
                   className="text-center hover:scale-105 transition-transform"
                 >
-                  <div className={`bg-${category.color}-100 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center`}>
-                    <Icon className={`text-2xl text-${category.color}-600 w-6 h-6`} />
+                  <div className={`${category.bgColor} rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center`}>
+                    <Icon className={`${category.textColor} w-6 h-6`} />
                   </div>
                   <span className="text-sm font-medium text-gray-700">{category.name}</span>
                 </button>
