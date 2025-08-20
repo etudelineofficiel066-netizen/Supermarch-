@@ -13,7 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { ShoppingBag, TrendingUp, Clock, Star, Plus, Edit2, Trash2, Package, LogOut } from "lucide-react";
+import { ShoppingBag, TrendingUp, Clock, Star, Plus, Edit2, Trash2, Package, LogOut, Upload, Camera } from "lucide-react";
+import { ObjectUploader } from "@/components/ObjectUploader";
 import { useLocation } from "wouter";
 
 export default function MerchantDashboard() {
@@ -31,6 +32,8 @@ export default function MerchantDashboard() {
     imageUrl: "",
     stock: "",
   });
+  
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
 
   // Redirect if not merchant or not approved
   if (!user || user.role !== "merchant") {
@@ -143,6 +146,44 @@ export default function MerchantDashboard() {
       stock: "",
     });
     setEditingProduct(null);
+    setUploadedImageUrl("");
+  };
+
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest("POST", "/api/objects/upload");
+    const data = await response.json();
+    return {
+      method: "PUT" as const,
+      url: data.uploadURL,
+    };
+  };
+
+  const handleUploadComplete = async (result: any) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const imageUrl = uploadedFile.uploadURL;
+      
+      try {
+        // Update server with image information
+        const response = await apiRequest("PUT", "/api/product-images", {
+          imageURL: imageUrl,
+        });
+        const data = await response.json();
+        
+        setUploadedImageUrl(`/objects/${data.objectPath.split('/objects/')[1]}`);
+        toast({
+          title: "Image uploadée",
+          description: "L'image du produit a été uploadée avec succès",
+        });
+      } catch (error) {
+        console.error("Error setting product image:", error);
+        toast({
+          title: "Erreur",
+          description: "Erreur lors de l'enregistrement de l'image",
+          variant: "destructive",
+        });
+      }
+    }
   };
 
   const handleProductSubmit = (e: React.FormEvent) => {
@@ -151,6 +192,7 @@ export default function MerchantDashboard() {
       ...productForm,
       price: parseFloat(productForm.price),
       stock: parseInt(productForm.stock) || 0,
+      imageUrl: uploadedImageUrl || productForm.imageUrl,
     };
 
     if (editingProduct) {
@@ -170,6 +212,7 @@ export default function MerchantDashboard() {
       imageUrl: product.imageUrl || "",
       stock: product.stock?.toString() || "",
     });
+    setUploadedImageUrl(product.imageUrl || "");
     setProductDialogOpen(true);
   };
 
@@ -355,21 +398,44 @@ export default function MerchantDashboard() {
                           />
                         </div>
 
-                        <div>
-                          <Label htmlFor="imageUrl">URL de l'image</Label>
-                          <Input
-                            id="imageUrl"
-                            type="url"
-                            value={productForm.imageUrl}
-                            onChange={(e) => setProductForm(prev => ({ ...prev, imageUrl: e.target.value }))}
-                          />
+                        <div className="space-y-3">
+                          <Label>Image du produit</Label>
+                          {(uploadedImageUrl || productForm.imageUrl) && (
+                            <div className="border rounded-lg p-3 bg-gray-50">
+                              <img 
+                                src={uploadedImageUrl || productForm.imageUrl} 
+                                alt="Aperçu du produit" 
+                                className="w-32 h-32 object-cover rounded-lg mx-auto"
+                              />
+                              <p className="text-sm text-green-600 text-center mt-2">Image sélectionnée</p>
+                            </div>
+                          )}
+                          <ObjectUploader
+                            onGetUploadParameters={handleGetUploadParameters}
+                            onComplete={handleUploadComplete}
+                            maxFileSize={5242880} // 5MB
+                            buttonClassName="w-full"
+                          >
+                            <Camera className="mr-2 h-4 w-4" />
+                            {uploadedImageUrl || productForm.imageUrl ? "Changer l'image" : "Ajouter une image"}
+                          </ObjectUploader>
+                          <p className="text-xs text-gray-500">
+                            Formats acceptés: JPG, PNG, GIF (max 5MB)
+                          </p>
                         </div>
 
                         <div className="flex gap-2">
                           <Button type="submit" disabled={createProductMutation.isPending || updateProductMutation.isPending}>
                             {editingProduct ? "Modifier" : "Créer"}
                           </Button>
-                          <Button type="button" variant="outline" onClick={() => setProductDialogOpen(false)}>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            onClick={() => {
+                              setProductDialogOpen(false);
+                              resetForm();
+                            }}
+                          >
                             Annuler
                           </Button>
                         </div>
