@@ -28,6 +28,8 @@ export default function HomePage() {
     queryKey: ["/api/products"],
   });
 
+  console.log("Products data:", products);
+
   const filteredProducts = products.filter(product =>
     product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     product.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
