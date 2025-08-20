@@ -11,6 +11,7 @@ import { ProductGridSkeleton } from "@/components/product-skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Leaf, Laptop, Shirt, Home, Gamepad2, Book, MapPin, Shield, CheckCircle, UtensilsCrossed, Sparkles, Car, Heart, Palette, Gem } from "lucide-react";
+import heroImage from "@assets/generated_images/West_African_marketplace_hero_10c0ff03.png";
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -123,13 +124,22 @@ export default function HomePage() {
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Hero Section */}
-        <section className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent py-16 mb-12">
-          <div className="max-w-6xl mx-auto px-4">
+        <section className="relative py-16 mb-12 overflow-hidden">
+          {/* Background Image */}
+          <div 
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url(${heroImage})` }}
+          >
+            <div className="absolute inset-0 bg-black/40"></div>
+          </div>
+          
+          {/* Content */}
+          <div className="relative z-10 max-w-6xl mx-auto px-4">
             <div className="text-center mb-8">
-              <h1 className="text-4xl font-bold text-gray-900 mb-4">
+              <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 drop-shadow-lg">
                 Supermarché Local
               </h1>
-              <p className="text-xl text-gray-600 mb-8">
+              <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow-md">
                 Découvrez les meilleurs produits de marchands locaux
               </p>
               <div className="max-w-2xl mx-auto">

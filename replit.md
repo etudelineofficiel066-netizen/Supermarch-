@@ -49,6 +49,8 @@ Preferred communication style: Simple, everyday language.
 - Logique de filtrage combiné (recherche + catégorie + prix + tri)
 - Compteur de résultats dynamique et messages contextuels
 - Performance optimisée avec useMemo pour filtrage en temps réel
+- Image hero marketplace ouest-africaine authentique générée
+- Section hero redesignée avec superposition d'image et texte optimisé
 
 ## Optimisations Système et UX (2025-01-20)
 - Système de gestion d'erreurs avec Error Boundary pour une meilleure stabilité
