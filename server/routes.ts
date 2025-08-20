@@ -403,6 +403,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const { registerDeliveryRoutes } = await import("./delivery-routes");
   registerDeliveryRoutes(app);
 
+  // Register delivery merchant routes
+  const { registerDeliveryMerchantRoutes } = await import("./delivery-merchant-routes");
+  registerDeliveryMerchantRoutes(app);
+
   const httpServer = createServer(app);
 
   return httpServer;

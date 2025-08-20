@@ -52,6 +52,8 @@ export default function AuthPage() {
         navigate("/merchant");
       } else if (user.role === "admin") {
         navigate("/admin");
+      } else if (user.role === "delivery") {
+        navigate("/delivery");
       } else {
         navigate("/");
       }
@@ -103,9 +105,23 @@ export default function AuthPage() {
               <CardContent>
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="login">Connexion</TabsTrigger>
-                    <TabsTrigger value="register">Inscription</TabsTrigger>
+                    <TabsTrigger value="login" className={activeTab === "delivery-login" ? "hidden" : ""}>Connexion</TabsTrigger>
+                    <TabsTrigger value="register" className={activeTab === "delivery-login" ? "hidden" : ""}>Inscription</TabsTrigger>
                   </TabsList>
+                  
+                  {activeTab === "delivery-login" && (
+                    <div className="mb-4">
+                      <Button 
+                        onClick={() => setActiveTab("login")} 
+                        variant="ghost" 
+                        size="sm"
+                        className="mb-2"
+                      >
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Retour
+                      </Button>
+                    </div>
+                  )}
 
                   <TabsContent value="login">
                     <form onSubmit={handleLogin} className="space-y-4">
@@ -138,7 +154,7 @@ export default function AuthPage() {
                       </Button>
                     </form>
                     
-                    <div className="mt-4 pt-4 border-t border-gray-200">
+                    <div className="mt-4 pt-4 border-t border-gray-200 space-y-3">
                       <Button 
                         onClick={handleAdminLogin}
                         variant="outline"
@@ -148,8 +164,16 @@ export default function AuthPage() {
                         <Shield className="mr-2 h-4 w-4" />
                         {loginMutation.isPending ? "Connexion..." : "Connexion Administrateur"}
                       </Button>
-                      <p className="text-xs text-gray-500 text-center mt-2">
-                        Accès réservé aux administrateurs de la plateforme
+                      <Button 
+                        onClick={() => setActiveTab("delivery-login")}
+                        variant="outline"
+                        className="w-full" 
+                      >
+                        <Store className="mr-2 h-4 w-4" />
+                        Connexion Livreur
+                      </Button>
+                      <p className="text-xs text-gray-500 text-center">
+                        Accès réservé aux livreurs et administrateurs
                       </p>
                     </div>
                   </TabsContent>
@@ -390,6 +414,53 @@ export default function AuthPage() {
                         {registerMutation.isPending ? "Création..." : "Créer le compte"}
                       </Button>
                     </form>
+                  </TabsContent>
+
+                  <TabsContent value="delivery-login">
+                    <div className="space-y-4">
+                      <div className="text-center mb-4">
+                        <h3 className="text-lg font-semibold">Connexion Livreur</h3>
+                        <p className="text-sm text-gray-600">
+                          Connectez-vous avec vos identifiants de livreur
+                        </p>
+                      </div>
+                      
+                      <form onSubmit={handleLogin} className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="delivery-email">Email</Label>
+                          <Input
+                            id="delivery-email"
+                            type="email"
+                            required
+                            value={loginData.email}
+                            onChange={(e) => setLoginData(prev => ({ ...prev, email: e.target.value }))}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="delivery-password">Mot de passe</Label>
+                          <Input
+                            id="delivery-password"
+                            type="password"
+                            required
+                            value={loginData.password}
+                            onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
+                          />
+                        </div>
+                        <Button 
+                          type="submit" 
+                          className="w-full" 
+                          disabled={loginMutation.isPending}
+                        >
+                          <Store className="mr-2 h-4 w-4" />
+                          {loginMutation.isPending ? "Connexion..." : "Se connecter en tant que livreur"}
+                        </Button>
+                      </form>
+                      
+                      <div className="text-center text-sm text-gray-600">
+                        <p>Pas de compte livreur ?</p>
+                        <p>Contactez votre marchand pour obtenir vos identifiants</p>
+                      </div>
+                    </div>
                   </TabsContent>
                 </Tabs>
               </CardContent>

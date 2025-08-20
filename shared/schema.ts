@@ -4,7 +4,7 @@ import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const userRoleEnum = pgEnum("user_role", ["merchant", "admin"]);
+export const userRoleEnum = pgEnum("user_role", ["merchant", "admin", "delivery"]);
 export const orderStatusEnum = pgEnum("order_status", ["pending", "confirmed", "preparing", "shipped", "in_transit", "out_for_delivery", "delivered", "cancelled"]);
 export const deliveryTypeEnum = pgEnum("delivery_type", ["standard", "express", "pickup"]);
 export const deliveryZoneEnum = pgEnum("delivery_zone", ["dakar_centre", "dakar_banlieue", "thies", "saint_louis", "kaolack", "ziguinchor", "autres_regions"]);
@@ -83,6 +83,15 @@ export const carriers = pgTable("carriers", {
   isActive: boolean("is_active").default(true),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("5.00"),
   totalDeliveries: integer("total_deliveries").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Table des livreurs attachés aux marchands
+export const merchantDeliverers = pgTable("merchant_deliverers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  merchantId: varchar("merchant_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  delivererId: varchar("deliverer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -176,6 +185,17 @@ export const deliveryZonesRelations = relations(deliveryZones, ({ many }) => ({
 export const carriersRelations = relations(carriers, ({ many }) => ({
   orders: many(orders),
   deliveryTracking: many(deliveryTracking),
+}));
+
+export const merchantDeliverersRelations = relations(merchantDeliverers, ({ one }) => ({
+  merchant: one(users, {
+    fields: [merchantDeliverers.merchantId],
+    references: [users.id],
+  }),
+  deliverer: one(users, {
+    fields: [merchantDeliverers.delivererId],
+    references: [users.id],
+  }),
 }));
 
 export const deliveryTrackingRelations = relations(deliveryTracking, ({ one }) => ({

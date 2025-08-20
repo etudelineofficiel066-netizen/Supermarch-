@@ -17,6 +17,7 @@ import { ShoppingBag, TrendingUp, Clock, Star, Plus, Edit2, Trash2, Package, Log
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { useLocation } from "wouter";
 import { formatPrice } from "@/lib/currency";
+import { DeliveryManagement } from "@/components/delivery-management";
 
 export default function MerchantDashboard() {
   const { user, logoutMutation } = useAuth();
@@ -339,6 +340,7 @@ export default function MerchantDashboard() {
           <TabsList>
             <TabsTrigger value="products">Produits</TabsTrigger>
             <TabsTrigger value="orders">Commandes</TabsTrigger>
+            <TabsTrigger value="deliverers">Livreurs</TabsTrigger>
           </TabsList>
 
           <TabsContent value="products">
@@ -593,6 +595,10 @@ export default function MerchantDashboard() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+          
+          <TabsContent value="deliverers">
+            <DeliveryManagement />
           </TabsContent>
         </Tabs>
       </main>
