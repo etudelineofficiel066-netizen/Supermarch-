@@ -60,6 +60,14 @@ export default function SearchFilters({
     }
   };
 
+  const handleCategoryChange = (value: string) => {
+    if (value === "all") {
+      onCategoryChange("");
+    } else {
+      onCategoryChange(value);
+    }
+  };
+
   const clearAllFilters = () => {
     onSearchChange("");
     onCategoryChange("");
@@ -106,12 +114,12 @@ export default function SearchFilters({
                   {/* Catégorie */}
                   <div className="space-y-2">
                     <Label htmlFor="category">Catégorie</Label>
-                    <Select value={selectedCategory} onValueChange={onCategoryChange}>
+                    <Select value={selectedCategory || "all"} onValueChange={handleCategoryChange}>
                       <SelectTrigger id="category">
                         <SelectValue placeholder="Toutes catégories" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Toutes catégories</SelectItem>
+                        <SelectItem value="all">Toutes catégories</SelectItem>
                         {categories.map((category) => (
                           <SelectItem key={category} value={category}>
                             {category.charAt(0).toUpperCase() + category.slice(1)}

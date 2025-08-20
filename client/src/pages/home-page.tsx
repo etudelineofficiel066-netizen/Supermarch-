@@ -45,7 +45,7 @@ export default function HomePage() {
       );
 
       // Filtre par catégorie
-      const matchesCategory = !selectedCategory || 
+      const matchesCategory = !selectedCategory || selectedCategory === "all" || 
         product.category?.toLowerCase() === selectedCategory.toLowerCase();
 
       // Filtre par prix
