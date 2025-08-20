@@ -38,15 +38,20 @@ export default function HomePage() {
 
   const featuredMerchants = products.reduce((acc, product) => {
     const merchant = product.merchant;
-    if (!acc.find(m => m.id === merchant.id)) {
+    const existingMerchant = acc.find(m => m.id === merchant.id);
+    if (!existingMerchant) {
+      const productCount = products.filter(p => p.merchantId === merchant.id).length;
+      console.log(`Merchant ${merchant.storeName || merchant.username} has ${productCount} products`);
       acc.push({
         ...merchant,
-        productCount: products.filter(p => p.merchantId === merchant.id).length,
+        productCount,
         rating: 4.8, // Mock rating
       });
     }
     return acc;
   }, [] as any[]);
+
+  console.log("Featured merchants:", featuredMerchants);
 
   const addToCart = (product: ProductWithMerchant) => {
     // Check if cart has items from different merchant
