@@ -2,17 +2,30 @@ import { Express, Request, Response, NextFunction } from "express";
 import { db } from "./db";
 import { users, merchantDeliverers, User } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
-import { scrypt } from "crypto";
+import { scrypt, randomBytes } from "crypto";
 import { promisify } from "util";
 
 const scryptAsync = promisify(scrypt);
-const salt = "SUPERMARCHE_SALT";
+
+async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${buf.toString("hex")}.${salt}`;
+}
 
 interface AuthenticatedRequest extends Request {
   user?: User;
 }
 
 export function registerDeliveryMerchantRoutes(app: Express) {
+  // Middleware d'authentification
+  function requireAuth(req: any, res: any, next: any) {
+    if (!req.isAuthenticated()) {
+      return res.sendStatus(401);
+    }
+    next();
+  }
+  
   // Middleware pour vérifier que l'utilisateur est un marchand
   const requireMerchant = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     if (!req.user || req.user.role !== "merchant") {
@@ -22,7 +35,7 @@ export function registerDeliveryMerchantRoutes(app: Express) {
   };
 
   // Créer un livreur pour un marchand
-  app.post("/api/merchant/deliverers", requireMerchant, async (req: AuthenticatedRequest, res: Response) => {
+  app.post("/api/merchant/deliverers", requireAuth, requireMerchant, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { username, email, password, firstName, lastName, phoneNumber } = req.body;
       
@@ -32,9 +45,8 @@ export function registerDeliveryMerchantRoutes(app: Express) {
         return res.status(400).json({ error: "Un utilisateur avec cet email existe déjà" });
       }
 
-      // Créer le livreur
-      const hashedPassword = await scryptAsync(password, salt, 32) as Buffer;
-      const passwordHash = hashedPassword.toString("hex");
+      // Créer le livreur avec le bon hashage
+      const passwordHash = await hashPassword(password);
 
       const [deliverer] = await db.insert(users).values({
         username,
@@ -62,7 +74,7 @@ export function registerDeliveryMerchantRoutes(app: Express) {
   });
 
   // Récupérer les livreurs d'un marchand
-  app.get("/api/merchant/deliverers", requireMerchant, async (req: AuthenticatedRequest, res: Response) => {
+  app.get("/api/merchant/deliverers", requireAuth, requireMerchant, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const deliverers = await db
         .select({
@@ -87,7 +99,7 @@ export function registerDeliveryMerchantRoutes(app: Express) {
   });
 
   // Activer/désactiver un livreur
-  app.patch("/api/merchant/deliverers/:id", requireMerchant, async (req: AuthenticatedRequest, res: Response) => {
+  app.patch("/api/merchant/deliverers/:id", requireAuth, requireMerchant, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { id } = req.params;
       const { isActive } = req.body;
