@@ -18,6 +18,13 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
             src={product.imageUrl} 
             alt={product.name}
             className="w-full h-full object-cover"
+            onError={(e) => {
+              console.error("Image load error for:", product.imageUrl);
+              e.currentTarget.style.display = 'none';
+            }}
+            onLoad={() => {
+              console.log("Image loaded successfully:", product.imageUrl);
+            }}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
