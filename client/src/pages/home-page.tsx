@@ -44,9 +44,9 @@ export default function HomePage() {
         product.merchant.username.toLowerCase().includes(searchQuery.toLowerCase())
       );
 
-      // Filtre par catégorie
+      // Filtre par catégorie - inclure les produits sans catégorie si aucune catégorie sélectionnée
       const matchesCategory = !selectedCategory || selectedCategory === "all" || 
-        product.category?.toLowerCase() === selectedCategory.toLowerCase();
+        (product.category && product.category.toLowerCase() === selectedCategory.toLowerCase());
 
       // Filtre par prix
       const price = parseFloat(product.price);
