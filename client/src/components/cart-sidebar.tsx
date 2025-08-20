@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { useCart } from '@/hooks/use-cart';
+import { DeliveryCalculator } from './delivery-calculator';
 
 interface CartItem {
   productId: string;
@@ -48,6 +49,12 @@ export default function CartSidebar({
   onRemoveItem,
   onClearCart,
 }: CartSidebarProps) {
+  const [deliveryInfo, setDeliveryInfo] = useState<{
+    zone: string;
+    type: "standard" | "express";
+    cost: number;
+    duration: string;
+  } | null>(null);
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("cart");
   const [showAdvancedFeatures, setShowAdvancedFeatures] = useState(false);
@@ -358,9 +365,38 @@ export default function CartSidebar({
 
         {cartItems.length > 0 && (
           <div className="border-t pt-4 mt-4 space-y-3">
+            {/* Calculateur de livraison */}
+            <DeliveryCalculator 
+              cartTotal={totalAmount}
+              onDeliveryChange={setDeliveryInfo}
+            />
+
+            <Separator />
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span>Sous-total</span>
+                <span>{formatPrice(totalAmount)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>TVA (18%)</span>
+                <span>{formatPrice(taxAmount)}</span>
+              </div>
+              {deliveryInfo && (
+                <div className="flex items-center justify-between">
+                  <span>Livraison ({deliveryInfo.type})</span>
+                  <span>{deliveryInfo.cost === 0 ? "GRATUIT" : formatPrice(deliveryInfo.cost)}</span>
+                </div>
+              )}
+            </div>
+
+            <Separator />
+
             <div className="flex items-center justify-between">
               <span className="text-lg font-semibold">Total</span>
-              <span className="text-lg font-bold text-primary">{formatPrice(finalAmount)}</span>
+              <span className="text-lg font-bold text-primary">
+                {formatPrice(finalAmount + (deliveryInfo?.cost || 0))}
+              </span>
             </div>
             
             <div className="space-y-2">

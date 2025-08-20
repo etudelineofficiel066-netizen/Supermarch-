@@ -5,7 +5,9 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const userRoleEnum = pgEnum("user_role", ["merchant", "admin"]);
-export const orderStatusEnum = pgEnum("order_status", ["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled"]);
+export const orderStatusEnum = pgEnum("order_status", ["pending", "confirmed", "preparing", "shipped", "in_transit", "out_for_delivery", "delivered", "cancelled"]);
+export const deliveryTypeEnum = pgEnum("delivery_type", ["standard", "express", "pickup"]);
+export const deliveryZoneEnum = pgEnum("delivery_zone", ["dakar_centre", "dakar_banlieue", "thies", "saint_louis", "kaolack", "ziguinchor", "autres_regions"]);
 export const merchantStatusEnum = pgEnum("merchant_status", ["pending", "approved", "rejected"]);
 
 export const users = pgTable("users", {
@@ -58,6 +60,32 @@ export const products = pgTable("products", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Table des zones de livraison
+export const deliveryZones = pgTable("delivery_zones", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  zone: deliveryZoneEnum("zone").notNull(),
+  standardCost: decimal("standard_cost", { precision: 12, scale: 2 }).notNull(),
+  expressCost: decimal("express_cost", { precision: 12, scale: 2 }).notNull(),
+  standardDuration: text("standard_duration").notNull(), // "2-3 jours"
+  expressDuration: text("express_duration").notNull(), // "24-48h"
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Table des transporteurs
+export const carriers = pgTable("carriers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  phone: text("phone"),
+  email: text("email"),
+  vehicleType: text("vehicle_type"), // "moto", "voiture", "camion"
+  isActive: boolean("is_active").default(true),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("5.00"),
+  totalDeliveries: integer("total_deliveries").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   orderNumber: text("order_number").notNull().unique(),
@@ -65,12 +93,34 @@ export const orders = pgTable("orders", {
   customerName: text("customer_name").notNull(),
   merchantId: varchar("merchant_id").notNull().references(() => users.id),
   status: orderStatusEnum("status").default("pending"),
-  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
-  commissionAmount: decimal("commission_amount", { precision: 10, scale: 2 }).notNull(),
+  totalAmount: decimal("total_amount", { precision: 12, scale: 2 }).notNull(),
+  commissionAmount: decimal("commission_amount", { precision: 12, scale: 2 }).notNull(),
   stripePaymentIntentId: text("stripe_payment_intent_id"),
   deliveryAddress: text("delivery_address"),
+  customerPhone: text("customer_phone"),
   notes: text("notes"),
+  
+  // Informations de livraison
+  deliveryType: deliveryTypeEnum("delivery_type").default("standard"),
+  deliveryZone: deliveryZoneEnum("delivery_zone"),
+  deliveryCost: decimal("delivery_cost", { precision: 12, scale: 2 }).default("0"),
+  estimatedDelivery: timestamp("estimated_delivery"),
+  actualDelivery: timestamp("actual_delivery"),
+  carrierId: varchar("carrier_id").references(() => carriers.id),
+  trackingNumber: text("tracking_number"),
+  deliveryNotes: text("delivery_notes"),
+  
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Table de suivi des livraisons
+export const deliveryTracking = pgTable("delivery_tracking", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  status: orderStatusEnum("status").notNull(),
+  location: text("location"),
+  notes: text("notes"),
+  timestamp: timestamp("timestamp").defaultNow(),
 });
 
 export const orderItems = pgTable("order_items", {
@@ -101,6 +151,11 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
     references: [users.id],
   }),
   orderItems: many(orderItems),
+  carrier: one(carriers, {
+    fields: [orders.carrierId],
+    references: [carriers.id],
+  }),
+  deliveryTracking: many(deliveryTracking),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({
@@ -111,6 +166,22 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
   product: one(products, {
     fields: [orderItems.productId],
     references: [products.id],
+  }),
+}));
+
+export const deliveryZonesRelations = relations(deliveryZones, ({ many }) => ({
+  orders: many(orders),
+}));
+
+export const carriersRelations = relations(carriers, ({ many }) => ({
+  orders: many(orders),
+  deliveryTracking: many(deliveryTracking),
+}));
+
+export const deliveryTrackingRelations = relations(deliveryTracking, ({ one }) => ({
+  order: one(orders, {
+    fields: [deliveryTracking.orderId],
+    references: [orders.id],
   }),
 }));
 

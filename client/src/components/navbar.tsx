@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { ShoppingCart, User, LogOut, Store, Settings } from 'lucide-react';
+import { ShoppingCart, User, LogOut, Store, Settings, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -35,6 +35,14 @@ export default function Navbar({ cartItemCount = 0, onCartClick }: NavbarProps) 
 
           {/* Right side */}
           <div className="flex items-center space-x-4">
+            {/* Tracking */}
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/tracking" className="flex items-center">
+                <Truck className="h-4 w-4 mr-2" />
+                Suivi
+              </Link>
+            </Button>
+
             {/* Cart */}
             <Button
               variant="outline"

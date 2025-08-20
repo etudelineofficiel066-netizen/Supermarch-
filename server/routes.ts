@@ -399,6 +399,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ received: true });
   });
 
+  // Register delivery routes
+  const { registerDeliveryRoutes } = await import("./delivery-routes");
+  registerDeliveryRoutes(app);
+
   const httpServer = createServer(app);
 
   return httpServer;

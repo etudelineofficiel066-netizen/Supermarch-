@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Store, DollarSign, ShoppingCart, AlertTriangle, LogOut, Check, X, Trash2, UserPlus, Settings } from "lucide-react";
+import { Store, DollarSign, ShoppingCart, AlertTriangle, LogOut, Check, X, Trash2, UserPlus, Settings, Truck } from "lucide-react";
+import { AdminDeliveryManagement } from "@/components/admin-delivery-management";
 import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -722,6 +723,13 @@ export default function AdminDashboard() {
               </CardContent>
             </Card>
           )}
+
+          {/* Delivery Management */}
+          <Card>
+            <CardContent className="p-6">
+              <AdminDeliveryManagement />
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>
