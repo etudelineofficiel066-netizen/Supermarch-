@@ -65,11 +65,9 @@ export default function AuthPage() {
     loginMutation.mutate(loginData);
   };
 
-  const handleAdminLogin = () => {
-    loginMutation.mutate({
-      email: 'admin@supermarche.com',
-      password: 'admin123'
-    });
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    loginMutation.mutate(loginData);
   };
 
   const handleRegister = (e: React.FormEvent) => {
@@ -105,11 +103,11 @@ export default function AuthPage() {
               <CardContent>
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="login" className={activeTab === "delivery-login" ? "hidden" : ""}>Connexion</TabsTrigger>
-                    <TabsTrigger value="register" className={activeTab === "delivery-login" ? "hidden" : ""}>Inscription</TabsTrigger>
+                    <TabsTrigger value="login" className={activeTab === "delivery-login" || activeTab === "admin-login" ? "hidden" : ""}>Connexion</TabsTrigger>
+                    <TabsTrigger value="register" className={activeTab === "delivery-login" || activeTab === "admin-login" ? "hidden" : ""}>Inscription</TabsTrigger>
                   </TabsList>
                   
-                  {activeTab === "delivery-login" && (
+                  {(activeTab === "delivery-login" || activeTab === "admin-login") && (
                     <div className="mb-4">
                       <Button 
                         onClick={() => setActiveTab("login")} 
@@ -156,13 +154,12 @@ export default function AuthPage() {
                     
                     <div className="mt-4 pt-4 border-t border-gray-200 space-y-3">
                       <Button 
-                        onClick={handleAdminLogin}
+                        onClick={() => setActiveTab("admin-login")}
                         variant="outline"
                         className="w-full" 
-                        disabled={loginMutation.isPending}
                       >
                         <Shield className="mr-2 h-4 w-4" />
-                        {loginMutation.isPending ? "Connexion..." : "Connexion Administrateur"}
+                        Connexion Administrateur
                       </Button>
                       <Button 
                         onClick={() => setActiveTab("delivery-login")}
@@ -414,6 +411,57 @@ export default function AuthPage() {
                         {registerMutation.isPending ? "Création..." : "Créer le compte"}
                       </Button>
                     </form>
+                  </TabsContent>
+
+                  <TabsContent value="admin-login">
+                    <div className="space-y-4">
+                      <div className="text-center mb-4">
+                        <h3 className="text-lg font-semibold">Connexion Administrateur</h3>
+                        <p className="text-sm text-gray-600">
+                          Connectez-vous avec vos identifiants administrateur
+                        </p>
+                      </div>
+                      
+                      <form onSubmit={handleAdminLogin} className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="admin-email">Email Administrateur</Label>
+                          <Input
+                            id="admin-email"
+                            type="email"
+                            required
+                            placeholder="admin@supermarche.com"
+                            value={loginData.email}
+                            onChange={(e) => setLoginData(prev => ({ ...prev, email: e.target.value }))}
+                            data-testid="input-admin-email"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="admin-password">Mot de passe Administrateur</Label>
+                          <Input
+                            id="admin-password"
+                            type="password"
+                            required
+                            placeholder="Entrez votre mot de passe"
+                            value={loginData.password}
+                            onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
+                            data-testid="input-admin-password"
+                          />
+                        </div>
+                        <Button 
+                          type="submit" 
+                          className="w-full" 
+                          disabled={loginMutation.isPending}
+                          data-testid="button-admin-login"
+                        >
+                          <Shield className="mr-2 h-4 w-4" />
+                          {loginMutation.isPending ? "Connexion..." : "Se connecter en tant qu'administrateur"}
+                        </Button>
+                      </form>
+                      
+                      <div className="text-center text-sm text-gray-600 mt-4">
+                        <p>⚠️ Accès réservé aux administrateurs autorisés</p>
+                      </div>
+                    </div>
                   </TabsContent>
 
                   <TabsContent value="delivery-login">
