@@ -39,13 +39,27 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Initialize default admin account
-  await storage.initializeDefaultAdmin();
+  // Initialize default admin account and delivery system
+  // Use setTimeout to retry initialization after database wakes up
+  const initializeData = async () => {
+    try {
+      await storage.initializeDefaultAdmin();
+      const { DeliveryService } = await import("./delivery");
+      await DeliveryService.initializeDeliveryZones();
+      await DeliveryService.initializeCarriers();
+      console.log('✓ Initialization completed successfully');
+    } catch (error: any) {
+      if (error.code === 'XX000' && error.message?.includes('endpoint has been disabled')) {
+        console.log('⏳ Database endpoint is waking up, will retry initialization in 5 seconds...');
+        setTimeout(initializeData, 5000);
+      } else {
+        console.error('⚠️  Initialization error (non-critical, app will continue):', error.message);
+      }
+    }
+  };
   
-  // Initialize delivery system
-  const { DeliveryService } = await import("./delivery");
-  await DeliveryService.initializeDeliveryZones();
-  await DeliveryService.initializeCarriers();
+  // Start initialization without blocking app startup
+  initializeData();
   
   const server = await registerRoutes(app);
 
@@ -79,7 +93,15 @@ app.use((req, res, next) => {
     log(`serving on port ${port}`);
     
     // Afficher les statistiques de la base de données au démarrage
-    await logDatabaseStats();
+    try {
+      await logDatabaseStats();
+    } catch (error: any) {
+      if (error.code === 'XX000' && error.message?.includes('endpoint has been disabled')) {
+        console.log('⏳ Database stats will be available once endpoint wakes up');
+      } else {
+        console.error('Erreur lors du chargement des stats:', error.message);
+      }
+    }
     
     // Optimiser la base de données périodiquement (toutes les heures)
     setInterval(async () => {
