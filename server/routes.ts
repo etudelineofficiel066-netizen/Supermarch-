@@ -45,6 +45,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Public routes
   
+  // Health check endpoint for Render
+  app.get("/api/health", (req, res) => {
+    res.status(200).json({ 
+      status: "ok", 
+      timestamp: new Date().toISOString(),
+      environment: process.env.NODE_ENV || "development"
+    });
+  });
+  
   // Get all products (public)
   app.get("/api/products", async (req, res) => {
     try {
